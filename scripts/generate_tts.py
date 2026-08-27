@@ -7,8 +7,14 @@ variable. Writes one MP3 per row into data/voices/, named by row index
 in latvian_interlinear.html / latvian_morph_game.html. Already-generated
 files are skipped, so re-running after an interruption or a CSV edit only
 fills in what's missing.
+
+To force-regenerate specific rows (e.g. a mispronunciation), pass their
+indices and --force:
+    python3 scripts/generate_tts.py --only 63 --force
+    python3 scripts/generate_tts.py --only 63,64,70 --force
 """
 
+import argparse
 import csv
 import os
 import sys
@@ -27,6 +33,12 @@ OUT_DIR = ROOT / "data" / "voices"
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", help="comma-separated row indices to (re)generate, e.g. 63 or 63,64,70")
+    parser.add_argument("--force", action="store_true", help="regenerate even if the file already exists")
+    args = parser.parse_args()
+    only = {int(i) for i in args.only.split(",")} if args.only else None
+
     api_key = os.environ.get("ELEVENLABS_API_KEY")
     if not api_key:
         print("ELEVENLABS_API_KEY is not set in the environment.", file=sys.stderr)
@@ -44,10 +56,13 @@ def main():
     skipped = 0
 
     for i, row in enumerate(rows):
+        if only is not None and i not in only:
+            continue
+
         text = row["latvian"]
         out_path = OUT_DIR / f"{i:03d}.mp3"
 
-        if out_path.exists():
+        if out_path.exists() and not args.force:
             skipped += 1
             continue
 

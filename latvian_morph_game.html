@@ -6,38 +6,38 @@
 <title>Latvian Morpheme Builder</title>
 <style>
   :root{
-    --bg:#f6f5f2;
+    --bg:#faf6f6;
     --card:#ffffff;
-    --ink:#20211f;
-    --muted:#6b6d68;
-    --accent:#c2703d;
+    --ink:#2a1418;
+    --muted:#7a5a5d;
+    --accent:#9e3039;
     --accent-ink:#ffffff;
-    --border:#e3e1db;
-    --chip:#efece4;
+    --border:#ecdcdd;
+    --chip:#f5e6e7;
     --good:#2f9e5b;
     --good-bg:#e7f7ee;
     --bad:#d64545;
     --bad-bg:#fdecec;
 
-    --w0:#c2703d; --w1:#2f9e5b; --w2:#2f77c2; --w3:#9c3dc2; --w4:#c23d55;
+    --w0:#9e3039; --w1:#2f9e5b; --w2:#2f77c2; --w3:#9c3dc2; --w4:#c23d55;
     --w5:#1fa39a; --w6:#a68a12; --w7:#5b5bc2; --w8:#c23d95; --w9:#5aa62f;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#1c1c1e;
-      --card:#28282b;
-      --ink:#f0efec;
-      --muted:#9a9a96;
-      --accent:#e2984f;
-      --accent-ink:#1c1c1e;
-      --border:#3a3a3d;
-      --chip:#333335;
+      --bg:#1c1415;
+      --card:#2b1e20;
+      --ink:#f5ecec;
+      --muted:#b58f92;
+      --accent:#d1636c;
+      --accent-ink:#2a1418;
+      --border:#472e31;
+      --chip:#3a2528;
       --good:#54c47f;
       --good-bg:#123a24;
       --bad:#e8706a;
       --bad-bg:#3a1615;
 
-      --w0:#e2984f; --w1:#54c47f; --w2:#5fa3e8; --w3:#c07de8; --w4:#e8708a;
+      --w0:#d1636c; --w1:#54c47f; --w2:#5fa3e8; --w3:#c07de8; --w4:#e8708a;
       --w5:#4fd0c6; --w6:#d4b84a; --w7:#9494e8; --w8:#e070c0; --w9:#8fd45f;
     }
   }
@@ -52,9 +52,59 @@
     padding:32px 16px 64px;
   }
   .wrap{width:100%;max-width:760px;}
+
+  .glossary{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px 22px;
+    margin-bottom:16px;
+    max-height:60vh;
+    overflow-y:auto;
+  }
+  .glossary h2{font-size:1.05rem;margin:0 0 6px;}
+  .glossary-sub{color:var(--muted);font-size:0.82rem;line-height:1.4;margin:0 0 12px;}
+  .glossary-search{
+    display:block;width:100%;font-family:inherit;font-size:0.9rem;
+    border-radius:8px;border:1px solid var(--border);padding:9px 12px;
+    background:var(--bg);color:var(--ink);margin-bottom:16px;
+  }
+  .glossary-search:focus{outline:2px solid var(--accent);outline-offset:-1px;}
+  .gloss-entry{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+  .gloss-entry.hidden{display:none;}
+  .glossary-empty{color:var(--muted);font-size:0.85rem;text-align:center;padding:12px 0;}
+
+  .flagged-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:10px 0;border-bottom:1px solid var(--border);
+  }
+  .flagged-item:last-child{border-bottom:none;}
+  .flagged-item .flagged-text{font-size:0.85rem;}
+  .flagged-item .flagged-text b{font-family:"SF Mono","Consolas",monospace;color:var(--muted);font-weight:600;margin-right:6px;}
+  .flagged-item button{
+    flex:none;background:none;border:1px solid var(--border);border-radius:6px;
+    color:var(--muted);font-size:0.78rem;padding:4px 10px;cursor:pointer;font-family:inherit;
+  }
+  .flagged-item button:hover{border-color:var(--accent);color:var(--accent);}
+  .gloss-entry:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+  .gloss-head{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;flex-wrap:wrap;}
+  .gloss-tag{
+    font-family:"SF Mono","Consolas",monospace;font-weight:700;font-size:0.78rem;
+    color:var(--accent);background:var(--chip);padding:2px 7px;border-radius:5px;
+  }
+  .gloss-name{font-weight:600;font-size:0.85rem;}
+  .gloss-def{color:var(--muted);font-size:0.8rem;line-height:1.4;margin:0 0 6px;}
+  .gloss-ex{font-size:0.78rem;line-height:1.5;margin:0;}
+  .gloss-ex b{
+    font-family:"SF Mono","Consolas",monospace;color:var(--ink);
+  }
+  .gloss-ex-gloss{color:var(--muted);}
+  .gloss-ex .en{color:var(--muted);font-style:italic;}
+
   h1{font-size:1.5rem;margin:0 0 4px;}
   .sub{color:var(--muted);margin:0 0 18px;font-size:0.95rem;line-height:1.5;}
   a{color:var(--accent);}
+  code{background:var(--chip);border-radius:4px;padding:1px 5px;font-size:0.85em;}
 
   .statbar{
     display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;
@@ -62,16 +112,26 @@
   }
   .statbar .stats{display:flex;gap:16px;}
   .statbar b{color:var(--ink);}
+  .statbar-right{display:flex;gap:16px;align-items:center;}
   .statbar button.linklike{
     background:none;border:none;color:var(--muted);text-decoration:underline;
     cursor:pointer;font-size:0.85rem;padding:0;font-family:inherit;
   }
 
-  .reveal-heading-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+  .reveal-heading-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:28px;}
   .reveal-heading-row .reveal-heading{margin-bottom:0;}
   button.ghost.sm{padding:5px 12px;font-size:0.8rem;}
+  button.ghost.sm.flagged{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);}
   .tts-status{color:var(--muted);font-size:0.8rem;min-height:1.1em;margin-bottom:10px;}
   .tts-status.bad{color:var(--bad);}
+
+  .speed-picker{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-left:auto;}
+  .speed-btn{
+    font-family:inherit;font-size:0.78rem;font-weight:600;background:var(--card);
+    color:var(--muted);border:none;padding:5px 10px;cursor:pointer;
+  }
+  .speed-btn+.speed-btn{border-left:1px solid var(--border);}
+  .speed-btn.active{background:var(--accent);color:var(--accent-ink);}
 
   .card{
     background:var(--card);
@@ -81,11 +141,7 @@
     margin-bottom:16px;
   }
 
-  .eyebrow{
-    font-size:0.72rem;font-weight:700;text-transform:uppercase;
-    letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;
-  }
-  .idx{color:var(--muted);font-size:0.75rem;font-weight:600;margin-bottom:4px;}
+  .prompt-card{text-align:center;}
   .prompt-en{font-size:1.3rem;font-weight:700;line-height:1.35;margin-bottom:6px;}
   .prompt-lit{color:var(--muted);font-size:0.92rem;font-style:italic;}
   .prompt-lit .tlabel{
@@ -98,10 +154,10 @@
     border:2px dashed var(--border);
     border-radius:12px;
     padding:12px;
-    display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;
     transition:border-color .15s;
   }
   .answer-zone.has-tiles{border-style:solid;}
+  #answer-tiles{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;}
   .answer-zone .placeholder{color:var(--muted);font-size:0.9rem;padding:6px 2px;}
   .answer-zone.shake{animation:shake .35s;}
   @keyframes shake{
@@ -144,9 +200,7 @@
     user-select:none;-webkit-user-select:none;
   }
   .tile:hover{border-color:var(--accent);}
-  .tile.sz-sm{font-size:0.92rem;}
-  .tile.sz-md{font-size:1.08rem;}
-  .tile.sz-lg{font-size:1.28rem;}
+  .tile{font-size:1.08rem;}
 
   .tile.ok{background:var(--good-bg);border-color:var(--good);color:var(--good);}
   .tile.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);}
@@ -155,14 +209,15 @@
   #answer-zone .tile.dragging{opacity:0.35;cursor:grabbing;border-style:dashed;}
   body.dragging-active{user-select:none;-webkit-user-select:none;}
 
-  .reveal-panel{margin-top:6px;}
+  .reveal-panel{width:100%;}
   .reveal-heading{
     font-size:0.95rem;font-weight:700;margin-bottom:14px;
   }
   .reveal-heading.good{color:var(--good);}
   .reveal-heading.neutral{color:var(--muted);}
 
-  .interlinear{display:flex;flex-wrap:wrap;row-gap:16px;column-gap:20px;margin-bottom:6px;}
+  .interlinear-hint{color:var(--muted);font-size:0.78rem;margin:0 0 10px;}
+  .interlinear{display:flex;flex-wrap:wrap;justify-content:center;row-gap:16px;column-gap:20px;margin-bottom:6px;}
   .word{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
   .lv-word{display:flex;white-space:nowrap;}
   .morpheme{
@@ -170,6 +225,9 @@
     border-bottom:2.5px solid currentColor;padding-bottom:2px;
   }
   .morpheme.unlinked{font-weight:400;color:var(--muted);border-bottom:2px dotted var(--muted);}
+  .morpheme:not(.unlinked),.gloss-morpheme:not(.unlinked){cursor:pointer;border-radius:3px;}
+  .morpheme:not(.unlinked):hover,.gloss-morpheme:not(.unlinked):hover{background:var(--chip);}
+  .morpheme.selected,.gloss-morpheme.selected{background:var(--chip);outline:2px solid currentColor;outline-offset:1px;}
   .gl-word{display:flex;align-items:baseline;margin-top:5px;white-space:nowrap;}
   .gloss-morpheme{
     font-family:"SF Mono","Consolas",monospace;font-size:0.68rem;font-weight:700;
@@ -177,6 +235,21 @@
   }
   .gloss-morpheme.unlinked{font-weight:400;color:var(--muted);}
   .gloss-sep{font-family:"SF Mono","Consolas",monospace;font-size:0.68rem;color:var(--muted);margin:0 1px;}
+
+  .gloss-detail{
+    margin-top:6px;padding:14px 16px;background:var(--chip);border-radius:10px;
+  }
+  .gloss-detail-piece{
+    font-family:"SF Mono","Consolas",monospace;font-weight:700;font-size:0.95rem;
+    margin-bottom:10px;
+  }
+  .gloss-detail-row{margin-bottom:10px;}
+  .gloss-detail-row:last-child{margin-bottom:0;}
+  .gloss-detail-lexical{color:var(--muted);font-size:0.85rem;font-style:italic;margin:0 0 4px;}
+  .gloss-detail-infinitive{
+    font-family:"SF Mono","Consolas",monospace;color:var(--ink);font-size:0.85rem;
+    font-style:normal;margin:0;
+  }
 
   .w0{color:var(--w0);} .w1{color:var(--w1);} .w2{color:var(--w2);}
   .w3{color:var(--w3);} .w4{color:var(--w4);} .w5{color:var(--w5);}
@@ -187,49 +260,235 @@
 <body>
 <div class="wrap">
   <h1>Latvian Morpheme Builder</h1>
-  <p class="sub">Read the English sentence (and its literal, word-for-word crib) and rebuild the Latvian out of morpheme pieces — roots, prefixes, and endings. Click a piece to add it, drag placed pieces to reorder them, or drag one back out to return it. The word cloud below also hides a few decoys from other sentences. <a href="latvian_interlinear.html">→ Interlinear reference</a></p>
+  <p class="sub">Build your Latvian word using the tiles! Caution: some tiles are decoys.</p>
 
   <div class="statbar">
     <div class="stats">
       <span>Solved <b id="stat-solved">0</b> / <span id="stat-total">100</span></span>
       <span>Streak <b id="stat-streak">0</b></span>
     </div>
-    <button class="linklike" id="reset-stats">reset progress</button>
+    <div class="statbar-right">
+      <button class="linklike" id="toggle-glossary">gloss glossary</button>
+      <button class="linklike" id="toggle-flagged">flagged audio</button>
+      <button class="linklike" id="reset-stats">reset progress</button>
+    </div>
   </div>
 
-  <div class="card">
-    <div class="idx" id="q-idx"></div>
-    <div class="eyebrow">Translate into Latvian</div>
+  <div class="glossary" id="flagged-panel" style="display:none;">
+    <h2>Flagged audio</h2>
+    <p class="glossary-sub">Sentences whose pronunciation you've flagged as bad. Flagged audio won't play in the game. Delete these files from <code>data/voices/</code> (or regenerate them with <code>scripts/generate_tts.py --only N --force</code>) to actually get rid of them.</p>
+    <div id="flagged-list"></div>
+  </div>
+
+  <div class="card prompt-card">
     <div class="prompt-en" id="q-en"></div>
     <div class="prompt-lit"><span class="tlabel">lit.</span><span id="q-lit"></span></div>
   </div>
 
   <div class="card">
-    <div id="answer-zone" class="answer-zone"><span class="placeholder">Click pieces below to build the sentence…</span></div>
-    <div id="feedback-line" class="feedback-line"></div>
-
-    <div class="actions">
-      <button class="primary" id="btn-check">Check</button>
-      <button class="ghost" id="btn-clear">Clear</button>
-      <button class="ghost" id="btn-reveal">Reveal answer</button>
-      <button class="primary" id="btn-next" disabled>Next sentence →</button>
+    <div id="answer-zone" class="answer-zone">
+      <div id="answer-tiles"><span class="placeholder">Click pieces below to build the sentence…</span></div>
+      <div id="reveal-panel" class="reveal-panel" style="display:none;">
+        <div class="reveal-heading-row">
+          <div class="reveal-heading" id="reveal-heading"></div>
+          <!--
+          <button class="ghost sm" id="btn-play-audio">🔊 Play</button>
+          <button class="ghost sm" id="btn-flag-audio">🚫 Flag audio</button>
+          <div class="speed-picker" id="speed-picker">
+            <button class="speed-btn" data-speed="1">1×</button>
+            <button class="speed-btn" data-speed="0.75">0.75×</button>
+            <button class="speed-btn" data-speed="0.5">0.5×</button>
+          </div>
+          <div class="tts-status" id="tts-status"></div>
+          -->
+        </div>
+        <div class="interlinear" id="reveal-interlinear"></div>
+        <div class="gloss-detail" id="gloss-detail" style="display:none;"></div>
+      </div>
     </div>
+    <div id="feedback-line" class="feedback-line"></div>
 
     <div id="pool-section">
       <div class="pool-label">Pieces</div>
       <div class="pool" id="pool"></div>
     </div>
 
-    <div id="reveal-panel" class="reveal-panel" style="display:none;">
-      <div class="reveal-heading-row">
-        <div class="reveal-heading" id="reveal-heading"></div>
-        <button class="ghost sm" id="btn-play-audio">🔊 Play</button>
-      </div>
-      <div class="tts-status" id="tts-status"></div>
-      <div class="interlinear" id="reveal-interlinear"></div>
+    <div class="actions">
+      <button class="primary" id="btn-check">Check</button>
+      <button class="ghost" id="btn-clear">Clear</button>
+      <button class="ghost" id="btn-reveal">Reveal answer</button>
+      <button class="ghost" id="btn-try-again" disabled>🔁 Try again</button>
+      <button class="primary" id="btn-next" disabled>Next sentence →</button>
     </div>
   </div>
+
+  <aside class="glossary" id="glossary-panel" style="display:none;">
+    <h2>Gloss glossary</h2>
+    <p class="glossary-sub">The grammatical abbreviations used in the gloss line, each with a real example from the game.</p>
+    <input type="text" id="glossary-search" class="glossary-search" placeholder="Search a gloss code, e.g. ACC, DAT, REFL…" autocomplete="off">
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">Q</span><span class="gloss-name">Question particle</span></div>
+      <p class="gloss-def">Marks a yes/no question; placed at the very start of the sentence, with no direct English equivalent.</p>
+      <p class="gloss-ex"><b>Vai</b> <span class="gloss-ex-gloss">(Q)</span><br>Vai tu esi anglis? <span class="en">— "Are you English?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">NOM</span><span class="gloss-name">Nominative</span></div>
+      <p class="gloss-def">The basic dictionary case; marks the subject of a sentence.</p>
+      <p class="gloss-ex"><b>ēdienkart-e</b> <span class="gloss-ex-gloss">(menu-FEM.NOM)</span><br>Te ir ēdienkarte. <span class="en">— "Here is the menu."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">ACC</span><span class="gloss-name">Accusative</span></div>
+      <p class="gloss-def">Marks the direct object of a verb.</p>
+      <p class="gloss-ex"><b>tirg-u</b> <span class="gloss-ex-gloss">(market-ACC)</span><br>Es meklēju tirgu. <span class="en">— "I'm looking for the market."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">GEN</span><span class="gloss-name">Genitive</span></div>
+      <p class="gloss-def">Marks possession ("of"); also used after quantity words and after negated "to have".</p>
+      <p class="gloss-ex"><b>gad-u</b> <span class="gloss-ex-gloss">(year-GEN.PL)</span><br>Cik viņai ir gadu? <span class="en">— "How old is she?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">DAT</span><span class="gloss-name">Dative</span></div>
+      <p class="gloss-def">Marks the indirect object; Latvian also uses it for the "haver" in possession sentences (X.DAT ir Y = "X has Y", lit. "to X is Y").</p>
+      <p class="gloss-ex"><b>Man</b> <span class="gloss-ex-gloss">(me.DAT)</span><br>Man sāp mugura. <span class="en">— "My back hurts."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">LOC</span><span class="gloss-name">Locative</span></div>
+      <p class="gloss-def">Marks location ("in/at/on") — no preposition needed, the case ending alone does the job.</p>
+      <p class="gloss-ex"><b>Rīg-ā</b> <span class="gloss-ex-gloss">(Riga-LOC)</span><br>Es dzīvoju Rīgā. <span class="en">— "I live in Riga."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">VOC</span><span class="gloss-name">Vocative</span></div>
+      <p class="gloss-def">The form used when directly addressing someone.</p>
+      <p class="gloss-ex"><b>Sveik-i</b> <span class="gloss-ex-gloss">(hello-VOC.PL)</span><br>Sveiki, kā tev iet? <span class="en">— "Hi, how are you?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">SG</span><span class="gloss-name">Singular</span></div>
+      <p class="gloss-def">One of something.</p>
+      <p class="gloss-ex"><b>tu</b> <span class="gloss-ex-gloss">(you.SG)</span><br>Kur tu dzīvo? <span class="en">— "Where do you live?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">PL</span><span class="gloss-name">Plural</span></div>
+      <p class="gloss-def">More than one.</p>
+      <p class="gloss-ex"><b>man-i</b> <span class="gloss-ex-gloss">(my-MASC.NOM.PL)</span><br>Te ir mani vecāki. <span class="en">— "Here are my parents."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">1SG</span><span class="gloss-name">1st person singular</span></div>
+      <p class="gloss-def">"I" as the subject of a verb.</p>
+      <p class="gloss-ex"><b>dzīvo-j-u</b> <span class="gloss-ex-gloss">(live-_-1SG)</span><br>Es dzīvoju Rīgā. <span class="en">— "I live in Riga."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">2SG</span><span class="gloss-name">2nd person singular</span></div>
+      <p class="gloss-def">"you" (one person, informal) as the subject.</p>
+      <p class="gloss-ex"><b>dzīvo</b> <span class="gloss-ex-gloss">(live.2SG)</span><br>Kur tu dzīvo? <span class="en">— "Where do you live?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">3</span><span class="gloss-name">3rd person</span></div>
+      <p class="gloss-def">"he/she/it/they" as the subject — Latvian verbs don't change between singular and plural in the 3rd person.</p>
+      <p class="gloss-ex"><b>ir</b> <span class="gloss-ex-gloss">(be.3)</span><br>Tas ir dārgi. <span class="en">— "That's expensive."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">1PL</span><span class="gloss-name">1st person plural</span></div>
+      <p class="gloss-def">"we" as the subject.</p>
+      <p class="gloss-ex"><b>brauc-am</b> <span class="gloss-ex-gloss">(travel-1PL)</span><br>Mēs braucam ar tramvaju. <span class="en">— "We travel by tram."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">2PL</span><span class="gloss-name">2nd person plural</span></div>
+      <p class="gloss-def">"you" (plural, or formal singular) as the subject.</p>
+      <p class="gloss-ex"><b>es-at</b> <span class="gloss-ex-gloss">(be-2PL)</span><br>Vai jūs jau esat pabeiguši darbu? <span class="en">— "Have you guys finished the work already?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">MASC</span><span class="gloss-name">Masculine</span></div>
+      <p class="gloss-def">Grammatical gender.</p>
+      <p class="gloss-ex"><b>skot-s</b> <span class="gloss-ex-gloss">(Scot-MASC.NOM)</span><br>Nē, es esmu skots. <span class="en">— "No, I'm a Scot."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">FEM</span><span class="gloss-name">Feminine</span></div>
+      <p class="gloss-def">Grammatical gender.</p>
+      <p class="gloss-ex"><b>skolotāj-a</b> <span class="gloss-ex-gloss">(teacher-FEM.NOM)</span><br>Es esmu skolotāja. <span class="en">— "I am a teacher."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">PST</span><span class="gloss-name">Past tense</span></div>
+      <p class="gloss-def">An action that already happened.</p>
+      <p class="gloss-ex"><b>bij-a</b> <span class="gloss-ex-gloss">(be.PST-3)</span><br>Laiks bija brīnišķīgs. <span class="en">— "The weather was wonderful."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">FUT</span><span class="gloss-name">Future tense</span></div>
+      <p class="gloss-def">An action that hasn't happened yet.</p>
+      <p class="gloss-ex"><b>Ie-s-im</b> <span class="gloss-ex-gloss">(go-FUT-1PL)</span><br>Iesim uz kino. <span class="en">— "Let's go to the cinema."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">COND</span><span class="gloss-name">Conditional mood</span></div>
+      <p class="gloss-def">"would" — hypotheticals and polite requests.</p>
+      <p class="gloss-ex"><b>varē-t-u</b> <span class="gloss-ex-gloss">(can-COND-_)</span><br>Vai jūs varētu runāt lēnāk? <span class="en">— "Could you guys speak more slowly?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">IMP</span><span class="gloss-name">Imperative mood</span></div>
+      <p class="gloss-def">Commands.</p>
+      <p class="gloss-ex"><b>At-nes-iet</b> <span class="gloss-ex-gloss">(PFX-carry-IMP.PL)</span><br>Atnesiet man, lūdzu, kafiju. <span class="en">— "Please bring me coffee."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">INF</span><span class="gloss-name">Infinitive</span></div>
+      <p class="gloss-def">The "to ___" dictionary form of a verb.</p>
+      <p class="gloss-ex"><b>palīdzē-t</b> <span class="gloss-ex-gloss">(help-INF)</span><br>Kā varu tev palīdzēt? <span class="en">— "How can I help you?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">DEB</span><span class="gloss-name">Debitive mood</span></div>
+      <p class="gloss-def">A mood unique to Latvian expressing obligation ("must"), formed with a jā- prefix on the verb.</p>
+      <p class="gloss-ex"><b>jā-iet</b> <span class="gloss-ex-gloss">(DEB-go.3)</span><br>Man jāiet uz darbu. <span class="en">— "I have to go to work."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">REFL</span><span class="gloss-name">Reflexive</span></div>
+      <p class="gloss-def">The action reflects back on the subject, marked with an -ies/-os ending (many Latvian verbs are inherently reflexive).</p>
+      <p class="gloss-ex"><b>vēl-ies</b> <span class="gloss-ex-gloss">(wish-2SG.REFL)</span><br>Ko vēl tu vēlies? <span class="en">— "What else would you like?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">PPP</span><span class="gloss-name">Past passive participle</span></div>
+      <p class="gloss-def">Something that has been done to the noun — like an English "-ed" adjective from a verb.</p>
+      <p class="gloss-ex"><b>rezervē-t-s</b> <span class="gloss-ex-gloss">(reserve-PPP-MASC.NOM)</span><br>Man ir rezervēts numurs. <span class="en">— "I have a reservation."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">PPA</span><span class="gloss-name">Past active participle</span></div>
+      <p class="gloss-def">Describes an action the subject has already completed.</p>
+      <p class="gloss-ex"><b>dzim-usi</b> <span class="gloss-ex-gloss">(bear-PPA.FEM)</span><br>Es esmu dzimusi Liepājā. <span class="en">— "I was born in Liepāja."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">NEG</span><span class="gloss-name">Negation</span></div>
+      <p class="gloss-def">"not" — Latvian typically prefixes ne- directly onto the verb.</p>
+      <p class="gloss-ex"><b>ne-runā-j-u</b> <span class="gloss-ex-gloss">(NEG-speak-_-1SG)</span><br>Es nerunāju latviski. <span class="en">— "I don't speak Latvian."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">PFX</span><span class="gloss-name">Prefix</span></div>
+      <p class="gloss-def">A directional/aspectual verb prefix (like at-, no-, ie-) that shifts a verb's meaning but isn't glossed with its own separate meaning slot.</p>
+      <p class="gloss-ex"><b>at-iet</b> <span class="gloss-ex-gloss">(PFX-go.3)</span><br>Cikos atiet vilciens? <span class="en">— "What time does the train leave?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">ADV</span><span class="gloss-name">Adverb</span></div>
+      <p class="gloss-def">Turns an adjective into an adverb, e.g. "good" → "well".</p>
+      <p class="gloss-ex"><b>dārg-i</b> <span class="gloss-ex-gloss">(expensive-ADV)</span><br>Tas ir dārgi. <span class="en">— "That's expensive."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">DEF</span><span class="gloss-name">Definite</span></div>
+      <p class="gloss-def">The "the ___" form of an adjective — Latvian adjectives have separate definite and indefinite endings.</p>
+      <p class="gloss-ex"><b>brīv-ajā</b> <span class="gloss-ex-gloss">(free-DEF.LOC)</span><br>Ko tu dari brīvajā laikā? <span class="en">— "What do you do in your free time?"</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">ORD</span><span class="gloss-name">Ordinal number</span></div>
+      <p class="gloss-def">"first, second, third…" rather than "one, two, three".</p>
+      <p class="gloss-ex"><b>div-padsmit-ais</b> <span class="gloss-ex-gloss">(two--teen-ORD.DEF.MASC)</span><br>Šodien ir divpadsmitais jūnijs. <span class="en">— "Today is 12 June."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">CMPR</span><span class="gloss-name">Comparative</span></div>
+      <p class="gloss-def">"-er / more", e.g. "smaller".</p>
+      <p class="gloss-ex"><b>maz-āk-a</b> <span class="gloss-ex-gloss">(small-CMPR-FEM.NOM)</span><br>Rīga ir mazāka nekā Londona. <span class="en">— "Riga is smaller than London."</span></p>
+    </div>
+    <div class="gloss-entry">
+      <div class="gloss-head"><span class="gloss-tag">SUP</span><span class="gloss-name">Superlative</span></div>
+      <p class="gloss-def">"-est / most" — Latvian forms it by combining a SUP prefix (vis-) with the comparative (-āk-) ending.</p>
+      <p class="gloss-ex"><b>vis-slaven-āk-ās</b> <span class="gloss-ex-gloss">(SUP-famous-CMPR-DEF.FEM.ACC.PL)</span><br>Mēs apbraucām visslavenākās vietas Latvijā. <span class="en">— "We toured Latvia's most famous places."</span></p>
+    </div>
+  </aside>
 </div>
+
 
 <script>
 const DATA = [{"lv":"Sveiki, kā tev iet?","literal":"hello, how to.you goes?","en":"Hi, how are you?","words":[{"pieces":["Sveik","i,"],"glosses":["hello","VOC.PL"]},{"pieces":["kā"],"glosses":["how"]},{"pieces":["tev"],"glosses":["you.DAT"]},{"pieces":["ie","t?"],"glosses":["go","3"]}]},{"lv":"Paldies, labi, un tev?","literal":"thanks, well, and to.you?","en":"Thanks, well, and you?","words":[{"pieces":["Paldies,"],"glosses":["thanks"]},{"pieces":["lab","i,"],"glosses":["good","ADV"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["tev?"],"glosses":["you.DAT"]}]},{"lv":"Mani sauc Anda.","literal":"me call Anda.","en":"My name is Anda.","words":[{"pieces":["Man","i"],"glosses":["1SG","ACC"]},{"pieces":["sauc"],"glosses":["call.3"]},{"pieces":["Anda."],"glosses":["Anda"]}]},{"lv":"Prieks iepazīties.","literal":"pleasure to.get.acquainted.","en":"Pleased to meet you.","words":[{"pieces":["Prieks"],"glosses":["pleasure"]},{"pieces":["iepazī","ties."],"glosses":["acquaint","INF.REFL"]}]},{"lv":"Es esmu skolotāja.","literal":"I am teacher.","en":"I am a teacher.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["es","mu"],"glosses":["be","1SG"]},{"pieces":["skolotāj","a."],"glosses":["teacher","FEM.NOM"]}]},{"lv":"Vai tu esi anglis?","literal":"Q you are Englishman?","en":"Are you English?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["es","i"],"glosses":["be","2SG"]},{"pieces":["angl","is?"],"glosses":["English","MASC.NOM"]}]},{"lv":"Nē, es esmu skots.","literal":"no, I am Scot.","en":"No, I'm a Scot.","words":[{"pieces":["Nē,"],"glosses":["no"]},{"pieces":["es"],"glosses":["I"]},{"pieces":["es","mu"],"glosses":["be","1SG"]},{"pieces":["skot","s."],"glosses":["Scot","MASC.NOM"]}]},{"lv":"Kur tu dzīvo?","literal":"where you live?","en":"Where do you live?","words":[{"pieces":["Kur"],"glosses":["where"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["dzīvo?"],"glosses":["live.2SG"]}]},{"lv":"Es dzīvoju Rīgā.","literal":"I live in.Riga.","en":"I live in Riga.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["dzīvo","j","u"],"glosses":["live",null,"1SG"]},{"pieces":["Rīg","ā."],"glosses":["Riga","LOC"]}]},{"lv":"Tu labi runā latviski.","literal":"you well speak in.Latvian.","en":"You speak Latvian well.","words":[{"pieces":["Tu"],"glosses":["you.SG"]},{"pieces":["lab","i"],"glosses":["good","ADV"]},{"pieces":["runā"],"glosses":["speak.2SG"]},{"pieces":["latvisk","i."],"glosses":["Latvian","ADV"]}]},{"lv":"Viņš strādā Liepājā.","literal":"he works in.Liepaja.","en":"He works in Liepāja.","words":[{"pieces":["Viņš"],"glosses":["he"]},{"pieces":["strādā"],"glosses":["work.3"]},{"pieces":["Liepāj","ā."],"glosses":["Liepaja","LOC"]}]},{"lv":"Viņa ir žurnāliste.","literal":"she is journalist.","en":"She is a journalist.","words":[{"pieces":["Viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["žurnālist","e."],"glosses":["journalist","FEM.NOM"]}]},{"lv":"Es nerunāju latviski.","literal":"I not.speak in.Latvian.","en":"I don't speak Latvian.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["ne","runā","j","u"],"glosses":["NEG","speak",null,"1SG"]},{"pieces":["latvisk","i."],"glosses":["Latvian","ADV"]}]},{"lv":"Par ko tu strādā?","literal":"as what you work?","en":"What work do you do?","words":[{"pieces":["Par"],"glosses":["as"]},{"pieces":["ko"],"glosses":["what.ACC"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["strādā?"],"glosses":["work.2SG"]}]},{"lv":"Viņi dzīvo Londonā.","literal":"they live in.London.","en":"They live in London.","words":[{"pieces":["Viņ","i"],"glosses":["3","MASC.NOM.PL"]},{"pieces":["dzīvo"],"glosses":["live.3"]},{"pieces":["London","ā."],"glosses":["London","LOC"]}]},{"lv":"Atvainojiet, kur ir pasts?","literal":"excuse, where is post.office?","en":"Excuse me, where is the post office?","words":[{"pieces":["Atvaino","j","iet,"],"glosses":["excuse",null,"IMP.PL"]},{"pieces":["kur"],"glosses":["where"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["past","s?"],"glosses":["post.office","MASC.NOM"]}]},{"lv":"Banka ir pa kreisi.","literal":"bank is on left.","en":"The bank is on the left.","words":[{"pieces":["Bank","a"],"glosses":["bank","FEM.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["pa"],"glosses":["on"]},{"pieces":["kreis","i."],"glosses":["left","ADV"]}]},{"lv":"Viesnīca ir taisni uz priekšu.","literal":"hotel is straight to front.","en":"The hotel is straight ahead.","words":[{"pieces":["Viesnīc","a"],"glosses":["hotel","FEM.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["taisn","i"],"glosses":["straight","ADV"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["priekš","u."],"glosses":["front","ACC"]}]},{"lv":"Ejiet pa labi, tad pa kreisi.","literal":"go on right, then on left.","en":"Go right, then left.","words":[{"pieces":["Ej","iet"],"glosses":["go","IMP.PL"]},{"pieces":["pa"],"glosses":["on"]},{"pieces":["lab","i,"],"glosses":["right","ADV"]},{"pieces":["tad"],"glosses":["then"]},{"pieces":["pa"],"glosses":["on"]},{"pieces":["kreis","i."],"glosses":["left","ADV"]}]},{"lv":"Lūdzu, uz staciju.","literal":"please, to station.","en":"To the station, please.","words":[{"pieces":["Lūdzu,"],"glosses":["please"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["stacij","u."],"glosses":["station","ACC"]}]},{"lv":"Cik tas maksā?","literal":"how.much it costs?","en":"How much does it cost?","words":[{"pieces":["Cik"],"glosses":["how.much"]},{"pieces":["tas"],"glosses":["it"]},{"pieces":["maksā?"],"glosses":["cost.3"]}]},{"lv":"Es meklēju tirgu.","literal":"I seek market.","en":"I'm looking for the market.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["meklē","j","u"],"glosses":["seek",null,"1SG"]},{"pieces":["tirg","u."],"glosses":["market","ACC"]}]},{"lv":"Mēs braucam ar tramvaju.","literal":"we travel with tram.","en":"We travel by tram.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["brauc","am"],"glosses":["travel","1PL"]},{"pieces":["ar"],"glosses":["with"]},{"pieces":["tramvaj","u."],"glosses":["tram","ACC"]}]},{"lv":"Lūdzu, avīzi un minerālūdeni.","literal":"please, newspaper and mineral.water.","en":"A newspaper and mineral water, please.","words":[{"pieces":["Lūdzu,"],"glosses":["please"]},{"pieces":["avīz","i"],"glosses":["newspaper","ACC"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["minerālūden","i."],"glosses":["mineral.water","ACC"]}]},{"lv":"Ko vēl tu vēlies?","literal":"what else you wish?","en":"What else would you like?","words":[{"pieces":["Ko"],"glosses":["what.ACC"]},{"pieces":["vēl"],"glosses":["else"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["vēl","ies?"],"glosses":["wish","2SG.REFL"]}]},{"lv":"Man ir rezervēts numurs.","literal":"to.me is reserved room.","en":"I have a reservation.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["rezervē","t","s"],"glosses":["reserve","PPP","MASC.NOM"]},{"pieces":["numur","s."],"glosses":["room","MASC.NOM"]}]},{"lv":"Mums ir divvietīgs numurs ar dušu.","literal":"to.us is double room with shower.","en":"We have a double room with a shower.","words":[{"pieces":["Mums"],"glosses":["us.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["divvietīg","s"],"glosses":["double","MASC.NOM"]},{"pieces":["numur","s"],"glosses":["room","MASC.NOM"]},{"pieces":["ar"],"glosses":["with"]},{"pieces":["duš","u."],"glosses":["shower","ACC"]}]},{"lv":"Kāds šodien ir datums?","literal":"what.kind today is date?","en":"What's the date today?","words":[{"pieces":["Kād","s"],"glosses":["what.kind","MASC.NOM"]},{"pieces":["šodien"],"glosses":["today"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["datum","s?"],"glosses":["date","MASC.NOM"]}]},{"lv":"Šodien ir divpadsmitais jūnijs.","literal":"today is twelfth June.","en":"Today is 12 June.","words":[{"pieces":["Šodien"],"glosses":["today"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["div","padsmit","ais"],"glosses":["two","-teen","ORD.DEF.MASC"]},{"pieces":["jūnij","s."],"glosses":["June","MASC.NOM"]}]},{"lv":"Te ir tava atslēga.","literal":"here is your key.","en":"Here is your key.","words":[{"pieces":["Te"],"glosses":["here"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["tav","a"],"glosses":["your.SG","FEM.NOM"]},{"pieces":["atslēg","a."],"glosses":["key","FEM.NOM"]}]},{"lv":"Lūdzu, aizpildiet šo veidlapu.","literal":"please, fill.in this form.","en":"Please fill in this form.","words":[{"pieces":["Lūdzu,"],"glosses":["please"]},{"pieces":["aiz","pild","iet"],"glosses":["PFX","fill","IMP.PL"]},{"pieces":["š","o"],"glosses":["this","ACC"]},{"pieces":["veidlap","u."],"glosses":["form","ACC"]}]},{"lv":"Atnesiet man, lūdzu, kafiju.","literal":"bring to.me, please, coffee.","en":"Please bring me coffee.","words":[{"pieces":["At","nes","iet"],"glosses":["PFX","carry","IMP.PL"]},{"pieces":["man,"],"glosses":["me.DAT"]},{"pieces":["lūdzu,"],"glosses":["please"]},{"pieces":["kafij","u."],"glosses":["coffee","ACC"]}]},{"lv":"Andrim ir divi suņi.","literal":"to.Andris is two dogs.","en":"Andris has two dogs.","words":[{"pieces":["Andr","im"],"glosses":["Andris","DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["div","i"],"glosses":["two","MASC.NOM"]},{"pieces":["suņ","i."],"glosses":["dog","MASC.NOM.PL"]}]},{"lv":"Vai jums ir brīvi numuri?","literal":"Q to.you.guys is free rooms?","en":"Do you guys have any free rooms?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["jums"],"glosses":["you.PL.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["brīv","i"],"glosses":["free","MASC.NOM.PL"]},{"pieces":["numur","i?"],"glosses":["room","MASC.NOM.PL"]}]},{"lv":"Lifts ir pa kreisi.","literal":"lift is on left.","en":"The lift is on the left.","words":[{"pieces":["Lift","s"],"glosses":["lift","MASC.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["pa"],"glosses":["on"]},{"pieces":["kreis","i."],"glosses":["left","ADV"]}]},{"lv":"Cikos atiet vilciens?","literal":"at.what.time departs train?","en":"What time does the train leave?","words":[{"pieces":["Cik","os"],"glosses":["what","LOC.PL"]},{"pieces":["at","iet"],"glosses":["PFX","go.3"]},{"pieces":["vilcien","s?"],"glosses":["train","MASC.NOM"]}]},{"lv":"Cik ir pulkstenis?","literal":"how.much is clock?","en":"What time is it?","words":[{"pieces":["Cik"],"glosses":["how.much"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["pulksten","is?"],"glosses":["clock","MASC.NOM"]}]},{"lv":"Pulkstenis ir pusdeviņi.","literal":"clock is half.nine.","en":"It's half past eight.","words":[{"pieces":["Pulksten","is"],"glosses":["clock","MASC.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["pus","deviņ","i."],"glosses":["half","nine","MASC.NOM"]}]},{"lv":"Divas biļetes līdz Liepājai, lūdzu.","literal":"two tickets to Liepaja, please.","en":"Two tickets to Liepāja, please.","words":[{"pieces":["Div","as"],"glosses":["two","FEM.NOM"]},{"pieces":["biļet","es"],"glosses":["ticket","FEM.NOM.PL"]},{"pieces":["līdz"],"glosses":["to"]},{"pieces":["Liepāj","ai,"],"glosses":["Liepaja","DAT"]},{"pieces":["lūdzu."],"glosses":["please"]}]},{"lv":"Cikos tas pienāk Rīgā?","literal":"at.what.time it arrives in.Riga?","en":"What time does it arrive in Riga?","words":[{"pieces":["Cik","os"],"glosses":["what","LOC.PL"]},{"pieces":["tas"],"glosses":["it"]},{"pieces":["pie","nāk"],"glosses":["PFX","come.3"]},{"pieces":["Rīg","ā?"],"glosses":["Riga","LOC"]}]},{"lv":"No kura perona tas atiet?","literal":"from which platform it departs?","en":"Which platform does it leave from?","words":[{"pieces":["No"],"glosses":["from"]},{"pieces":["kur","a"],"glosses":["which","GEN"]},{"pieces":["peron","a"],"glosses":["platform","GEN"]},{"pieces":["tas"],"glosses":["it"]},{"pieces":["at","iet?"],"glosses":["PFX","go.3"]}]},{"lv":"Laimīgu ceļu!","literal":"happy journey!","en":"Have a nice trip!","words":[{"pieces":["Laimīg","u"],"glosses":["happy","ACC"]},{"pieces":["ceļ","u!"],"glosses":["journey","ACC"]}]},{"lv":"Vilciens atiet no ceturtā perona.","literal":"train departs from fourth platform.","en":"The train leaves from platform four.","words":[{"pieces":["Vilcien","s"],"glosses":["train","MASC.NOM"]},{"pieces":["at","iet"],"glosses":["PFX","go.3"]},{"pieces":["no"],"glosses":["from"]},{"pieces":["ceturt","ā"],"glosses":["fourth","ORD.DEF.GEN"]},{"pieces":["peron","a."],"glosses":["platform","GEN"]}]},{"lv":"Man ir sanāksme rīt.","literal":"to.me is meeting tomorrow.","en":"I have a meeting tomorrow.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["sanāksm","e"],"glosses":["meeting","FEM.NOM"]},{"pieces":["rīt."],"glosses":["tomorrow"]}]},{"lv":"Autobuss pienāk sešpadsmitos.","literal":"bus arrives at.sixteen.","en":"The bus arrives at 16.00.","words":[{"pieces":["Autobus","s"],"glosses":["bus","MASC.NOM"]},{"pieces":["pie","nāk"],"glosses":["PFX","come.3"]},{"pieces":["seš","padsmit","os."],"glosses":["six","-teen","LOC.PL"]}]},{"lv":"Mums ir rezervētas vietas.","literal":"to.us is reserved places.","en":"We have reserved places.","words":[{"pieces":["Mums"],"glosses":["us.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["rezervē","t","as"],"glosses":["reserve","PPP","FEM.NOM.PL"]},{"pieces":["viet","as."],"glosses":["place","FEM.NOM.PL"]}]},{"lv":"Te ir ēdienkarte.","literal":"here is menu.","en":"Here is the menu.","words":[{"pieces":["Te"],"glosses":["here"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["ēdienkart","e."],"glosses":["menu","FEM.NOM"]}]},{"lv":"Man ļoti garšo skābi kāposti.","literal":"to.me very are.tasty sour cabbages.","en":"I really like sauerkraut.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["ļoti"],"glosses":["very"]},{"pieces":["garšo"],"glosses":["be.tasty.3"]},{"pieces":["skāb","i"],"glosses":["sour","MASC.NOM.PL"]},{"pieces":["kāpost","i."],"glosses":["cabbage","MASC.NOM.PL"]}]},{"lv":"Es ņemšu cūkas cepeti.","literal":"I will.take pig's roast.","en":"I'll have the roast pork.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["ņem","š","u"],"glosses":["take","FUT","1SG"]},{"pieces":["cūk","as"],"glosses":["pig","GEN"]},{"pieces":["cepet","i."],"glosses":["roast","ACC"]}]},{"lv":"Vai jums ir veģetārie ēdieni?","literal":"Q to.you.guys is vegetarian dishes?","en":"Do you guys have vegetarian dishes?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["jums"],"glosses":["you.PL.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["veģetār","ie"],"glosses":["vegetarian","DEF.MASC.NOM.PL"]},{"pieces":["ēdien","i?"],"glosses":["dish","MASC.NOM.PL"]}]},{"lv":"Diemžēl mums stroganova nav.","literal":"unfortunately to.us of.stroganoff not.is.","en":"Unfortunately we have no stroganoff.","words":[{"pieces":["Diemžēl"],"glosses":["unfortunately"]},{"pieces":["mums"],"glosses":["us.DAT"]},{"pieces":["stroganov","a"],"glosses":["stroganoff","GEN"]},{"pieces":["nav."],"glosses":["NEG.be.3"]}]},{"lv":"Ko tu dzersi?","literal":"what you will.drink?","en":"What will you drink?","words":[{"pieces":["Ko"],"glosses":["what.ACC"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["dzer","s","i?"],"glosses":["drink","FUT","2SG"]}]},{"lv":"Divus alus, lūdzu.","literal":"two beers, please.","en":"Two beers, please.","words":[{"pieces":["Div","us"],"glosses":["two","ACC.PL"]},{"pieces":["alus,"],"glosses":["beer.ACC"]},{"pieces":["lūdzu."],"glosses":["please"]}]},{"lv":"Labu apetīti!","literal":"good appetite!","en":"Enjoy your meal!","words":[{"pieces":["Lab","u"],"glosses":["good","ACC"]},{"pieces":["apetīt","i!"],"glosses":["appetite","ACC"]}]},{"lv":"Rēķinu, lūdzu.","literal":"bill, please.","en":"The bill, please.","words":[{"pieces":["Rēķin","u,"],"glosses":["bill","ACC"]},{"pieces":["lūdzu."],"glosses":["please"]}]},{"lv":"Te ir mani vecāki.","literal":"here are my parents.","en":"Here are my parents.","words":[{"pieces":["Te"],"glosses":["here"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["man","i"],"glosses":["my","MASC.NOM.PL"]},{"pieces":["vecāk","i."],"glosses":["parent","MASC.NOM.PL"]}]},{"lv":"Cik viņai ir gadu?","literal":"how.much to.her is of.years?","en":"How old is she?","words":[{"pieces":["Cik"],"glosses":["how.much"]},{"pieces":["viņ","ai"],"glosses":["3","FEM.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["gad","u?"],"glosses":["year","GEN.PL"]}]},{"lv":"Viņai ir trīsdesmit gadu.","literal":"to.her is thirty of.years.","en":"She is thirty years old.","words":[{"pieces":["Viņ","ai"],"glosses":["3","FEM.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["trīs","desmit"],"glosses":["three","-ty"]},{"pieces":["gad","u."],"glosses":["year","GEN.PL"]}]},{"lv":"Mana māsa audzē augļus un dārzeņus.","literal":"my sister grows fruits and vegetables.","en":"My sister grows fruit and vegetables.","words":[{"pieces":["Man","a"],"glosses":["my","FEM.NOM"]},{"pieces":["mās","a"],"glosses":["sister","FEM.NOM"]},{"pieces":["audzē"],"glosses":["grow.3"]},{"pieces":["augļ","us"],"glosses":["fruit","ACC.PL"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["dārzeņ","us."],"glosses":["vegetable","ACC.PL"]}]},{"lv":"Viņam nekad nav naudas.","literal":"to.him never not.is of.money.","en":"He never has any money.","words":[{"pieces":["Viņ","am"],"glosses":["3","MASC.DAT"]},{"pieces":["nekad"],"glosses":["never"]},{"pieces":["nav"],"glosses":["NEG.be.3"]},{"pieces":["naud","as."],"glosses":["money","GEN"]}]},{"lv":"Manam brālim ir tumši mati.","literal":"to.my to.brother is dark hair.","en":"My brother has dark hair.","words":[{"pieces":["Man","am"],"glosses":["my","MASC.DAT"]},{"pieces":["brāl","im"],"glosses":["brother","DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["tumš","i"],"glosses":["dark","MASC.NOM.PL"]},{"pieces":["mat","i."],"glosses":["hair","MASC.NOM.PL"]}]},{"lv":"Viņi pavada daudz laika dārzā.","literal":"they spend much of.time in.garden.","en":"They spend a lot of time in the garden.","words":[{"pieces":["Viņ","i"],"glosses":["3","MASC.NOM.PL"]},{"pieces":["pa","vada"],"glosses":["PFX","lead.3"]},{"pieces":["daudz"],"glosses":["much"]},{"pieces":["laik","a"],"glosses":["time","GEN"]},{"pieces":["dārz","ā."],"glosses":["garden","LOC"]}]},{"lv":"Rīgā ir daudz muzeju.","literal":"in.Riga is much of.museums.","en":"There are many museums in Riga.","words":[{"pieces":["Rīg","ā"],"glosses":["Riga","LOC"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["daudz"],"glosses":["much"]},{"pieces":["muzej","u."],"glosses":["museum","GEN.PL"]}]},{"lv":"Vai tavai mātei ir kaķis?","literal":"Q to.your to.mother is cat?","en":"Does your mother have a cat?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tav","ai"],"glosses":["your","FEM.DAT"]},{"pieces":["māt","ei"],"glosses":["mother","DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["kaķ","is?"],"glosses":["cat","MASC.NOM"]}]},{"lv":"Viņiem ir pieci bērni.","literal":"to.them is five children.","en":"They have five children.","words":[{"pieces":["Viņ","iem"],"glosses":["3","MASC.DAT.PL"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["piec","i"],"glosses":["five","MASC.NOM"]},{"pieces":["bērn","i."],"glosses":["child","MASC.NOM.PL"]}]},{"lv":"Ko tu dari brīvajā laikā?","literal":"what you do in.free time?","en":"What do you do in your free time?","words":[{"pieces":["Ko"],"glosses":["what.ACC"]},{"pieces":["tu"],"glosses":["you"]},{"pieces":["dar","i"],"glosses":["do","2SG"]},{"pieces":["brīv","ajā"],"glosses":["free","DEF.LOC"]},{"pieces":["laik","ā?"],"glosses":["time","LOC"]}]},{"lv":"Es bieži klausos klasisko mūziku.","literal":"I often listen classical music.","en":"I often listen to classical music.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["bieži"],"glosses":["often"]},{"pieces":["klaus","os"],"glosses":["listen","1SG.REFL"]},{"pieces":["klasisk","o"],"glosses":["classical","DEF.ACC"]},{"pieces":["mūzik","u."],"glosses":["music","ACC"]}]},{"lv":"Vakaros es parasti skatos televizoru.","literal":"in.evenings I usually watch television.","en":"In the evenings I usually watch TV.","words":[{"pieces":["Vakar","os"],"glosses":["evening","LOC.PL"]},{"pieces":["es"],"glosses":["I"]},{"pieces":["parasti"],"glosses":["usually"]},{"pieces":["skat","os"],"glosses":["watch","1SG.REFL"]},{"pieces":["televizor","u."],"glosses":["television","ACC"]}]},{"lv":"Mēs satiksimies pie Laimas pulksteņa.","literal":"we will.meet at of.Laima of.clock.","en":"We'll meet at the Laima clock.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["sa","tik","s","im","ies"],"glosses":["PFX","meet","FUT","1PL","REFL"]},{"pieces":["pie"],"glosses":["at"]},{"pieces":["Laim","as"],"glosses":["Laima","GEN"]},{"pieces":["pulksteņ","a."],"glosses":["clock","GEN"]}]},{"lv":"Vai tu vakarā ko dari?","literal":"Q you in.evening something do?","en":"Are you doing anything this evening?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tu"],"glosses":["you"]},{"pieces":["vakar","ā"],"glosses":["evening","LOC"]},{"pieces":["ko"],"glosses":["something.ACC"]},{"pieces":["dar","i?"],"glosses":["do","2SG"]}]},{"lv":"Iesim uz kino.","literal":"let's.go to cinema.","en":"Let's go to the cinema.","words":[{"pieces":["Ie","s","im"],"glosses":["go","FUT","1PL"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["kino."],"glosses":["cinema"]}]},{"lv":"Man patīk fotografēt dabu.","literal":"to.me pleases to.photograph nature.","en":"I like photographing nature.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["patīk"],"glosses":["please.3"]},{"pieces":["fotografē","t"],"glosses":["photograph","INF"]},{"pieces":["dab","u."],"glosses":["nature","ACC"]}]},{"lv":"Bērni peldas jūrā.","literal":"children swim in.sea.","en":"The children are swimming in the sea.","words":[{"pieces":["Bērn","i"],"glosses":["child","MASC.NOM.PL"]},{"pieces":["peld","as"],"glosses":["swim","3.REFL"]},{"pieces":["jūr","ā."],"glosses":["sea","LOC"]}]},{"lv":"Tas ir ļoti interesanti!","literal":"that is very interestingly!","en":"That's very interesting!","words":[{"pieces":["Tas"],"glosses":["that"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["ļoti"],"glosses":["very"]},{"pieces":["interesant","i!"],"glosses":["interesting","ADV"]}]},{"lv":"Es mācos latviešu valodu.","literal":"I learn of.Latvian language.","en":"I'm learning Latvian.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["māc","os"],"glosses":["learn","1SG.REFL"]},{"pieces":["latviešu"],"glosses":["Latvian.GEN.PL"]},{"pieces":["valod","u."],"glosses":["language","ACC"]}]},{"lv":"Kā varu tev palīdzēt?","literal":"how can to.you to.help?","en":"How can I help you?","words":[{"pieces":["Kā"],"glosses":["how"]},{"pieces":["var","u"],"glosses":["can","1SG"]},{"pieces":["tev"],"glosses":["you.SG.DAT"]},{"pieces":["palīdzē","t?"],"glosses":["help","INF"]}]},{"lv":"Es meklēju zaļu džemperi.","literal":"I seek green sweater.","en":"I'm looking for a green sweater.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["meklē","j","u"],"glosses":["seek",null,"1SG"]},{"pieces":["zaļ","u"],"glosses":["green","ACC"]},{"pieces":["džemper","i."],"glosses":["sweater","ACC"]}]},{"lv":"Tas man ir par mazu.","literal":"it to.me is too small.","en":"It's too small for me.","words":[{"pieces":["Tas"],"glosses":["it"]},{"pieces":["man"],"glosses":["me.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["par"],"glosses":["too"]},{"pieces":["maz","u."],"glosses":["small","ACC"]}]},{"lv":"Es vēlētos maksāt ar kredītkarti.","literal":"I would.wish to.pay with credit.card.","en":"I'd like to pay by credit card.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["vēlē","t","os"],"glosses":["wish","COND","REFL"]},{"pieces":["maksā","t"],"glosses":["pay","INF"]},{"pieces":["ar"],"glosses":["with"]},{"pieces":["kredītkart","i."],"glosses":["credit.card","ACC"]}]},{"lv":"Dodiet man, lūdzu, divus kilogramus ābolu.","literal":"give to.me, please, two kilograms of.apples.","en":"Please give me two kilos of apples.","words":[{"pieces":["Dod","iet"],"glosses":["give","IMP.PL"]},{"pieces":["man,"],"glosses":["me.DAT"]},{"pieces":["lūdzu,"],"glosses":["please"]},{"pieces":["div","us"],"glosses":["two","ACC.PL"]},{"pieces":["kilogram","us"],"glosses":["kilogram","ACC.PL"]},{"pieces":["ābol","u."],"glosses":["apple","GEN.PL"]}]},{"lv":"Cik maksā citroni?","literal":"how.much cost lemons?","en":"How much are the lemons?","words":[{"pieces":["Cik"],"glosses":["how.much"]},{"pieces":["maksā"],"glosses":["cost.3"]},{"pieces":["citron","i?"],"glosses":["lemon","MASC.NOM.PL"]}]},{"lv":"Tas ir dārgi.","literal":"that is expensively.","en":"That's expensive.","words":[{"pieces":["Tas"],"glosses":["that"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["dārg","i."],"glosses":["expensive","ADV"]}]},{"lv":"Es gribētu nopirkt suvenīrus.","literal":"I would.want to.buy souvenirs.","en":"I'd like to buy souvenirs.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["gribē","t","u"],"glosses":["want","COND",null]},{"pieces":["no","pirk","t"],"glosses":["PFX","buy","INF"]},{"pieces":["suvenīr","us."],"glosses":["souvenir","ACC.PL"]}]},{"lv":"Rīga ir mazāka nekā Londona.","literal":"Riga is smaller than London.","en":"Riga is smaller than London.","words":[{"pieces":["Rīg","a"],"glosses":["Riga","FEM.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["maz","āk","a"],"glosses":["small","CMPR","FEM.NOM"]},{"pieces":["nekā"],"glosses":["than"]},{"pieces":["London","a."],"glosses":["London","FEM.NOM"]}]},{"lv":"Šis džemperis ir skaists.","literal":"this sweater is beautiful.","en":"This sweater is beautiful.","words":[{"pieces":["Šis"],"glosses":["this"]},{"pieces":["džemper","is"],"glosses":["sweater","MASC.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["skaist","s."],"glosses":["beautiful","MASC.NOM"]}]},{"lv":"Man jāiet uz darbu.","literal":"to.me must.go to work.","en":"I have to go to work.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["jā","iet"],"glosses":["DEB","go.3"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["darb","u."],"glosses":["work","ACC"]}]},{"lv":"Es ceļos septiņos.","literal":"I rise at.seven.","en":"I get up at seven.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["ceļ","os"],"glosses":["rise","1SG.REFL"]},{"pieces":["septiņ","os."],"glosses":["seven","LOC.PL"]}]},{"lv":"Ceturtdienās es vienmēr spēlēju futbolu.","literal":"on.Thursdays I always play football.","en":"On Thursdays I always play football.","words":[{"pieces":["Ceturtdien","ās"],"glosses":["Thursday","LOC.PL"]},{"pieces":["es"],"glosses":["I"]},{"pieces":["vienmēr"],"glosses":["always"]},{"pieces":["spēlē","j","u"],"glosses":["play",null,"1SG"]},{"pieces":["futbol","u."],"glosses":["football","ACC"]}]},{"lv":"Es neko nedaru — tikai atpūšos.","literal":"I nothing not.do — only rest.","en":"I don't do anything — I just relax.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["ne","ko"],"glosses":["NEG","what.ACC"]},{"pieces":["ne","dar","u"],"glosses":["NEG","do","1SG"]},null,{"pieces":["tikai"],"glosses":["only"]},{"pieces":["at","pūš","os."],"glosses":["PFX","rest","1SG.REFL"]}]},{"lv":"Kur tu biji atvaļinājumā?","literal":"where you were in.holiday?","en":"Where did you go on holiday?","words":[{"pieces":["Kur"],"glosses":["where"]},{"pieces":["tu"],"glosses":["you"]},{"pieces":["bij","i"],"glosses":["be.PST","2SG"]},{"pieces":["atvaļinājum","ā?"],"glosses":["holiday","LOC"]}]},{"lv":"Laiks bija brīnišķīgs.","literal":"weather was wonderful.","en":"The weather was wonderful.","words":[{"pieces":["Laik","s"],"glosses":["weather","MASC.NOM"]},{"pieces":["bij","a"],"glosses":["be.PST","3"]},{"pieces":["brīnišķīg","s."],"glosses":["wonderful","MASC.NOM"]}]},{"lv":"Mēs apbraucām visslavenākās vietas Latvijā.","literal":"we travelled.around most.famous places in.Latvia.","en":"We toured Latvia's most famous places.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["ap","brauc","ām"],"glosses":["PFX","travel","PST.1PL"]},{"pieces":["vis","slaven","āk","ās"],"glosses":["SUP","famous","CMPR","DEF.FEM.ACC.PL"]},{"pieces":["viet","as"],"glosses":["place","FEM.ACC.PL"]},{"pieces":["Latvij","ā."],"glosses":["Latvia","LOC"]}]},{"lv":"Man sāp mugura.","literal":"to.me hurts back.","en":"My back hurts.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["sāp"],"glosses":["hurt.3"]},{"pieces":["mugur","a."],"glosses":["back","FEM.NOM"]}]},{"lv":"Es gribētu kaut ko pret galvassāpēm.","literal":"I would.want some thing against to.headaches.","en":"I'd like something for a headache.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["gribē","t","u"],"glosses":["want","COND",null]},{"pieces":["kaut"],"glosses":["some"]},{"pieces":["ko"],"glosses":["what.ACC"]},{"pieces":["pret"],"glosses":["against"]},{"pieces":["galvassāp","ēm."],"glosses":["headache","DAT.PL"]}]},{"lv":"Es esmu ievākusies jaunā dzīvoklī.","literal":"I am moved.in in.new in.flat.","en":"I've moved into a new flat.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["es","mu"],"glosses":["be","1SG"]},{"pieces":["ie","vāk","usies"],"glosses":["PFX","move","PPP.FEM.REFL"]},{"pieces":["jaun","ā"],"glosses":["new","DEF.LOC"]},{"pieces":["dzīvokl","ī."],"glosses":["flat","LOC"]}]},{"lv":"Grāmatas ir uz galda.","literal":"books are on of.table.","en":"The books are on the table.","words":[{"pieces":["Grāmat","as"],"glosses":["book","FEM.NOM.PL"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["uz"],"glosses":["on"]},{"pieces":["gald","a."],"glosses":["table","GEN"]}]},{"lv":"Kāds šodien būs laiks?","literal":"what.kind today will.be weather?","en":"What will the weather be like today?","words":[{"pieces":["Kād","s"],"glosses":["what.kind","MASC.NOM"]},{"pieces":["šodien"],"glosses":["today"]},{"pieces":["bū","s"],"glosses":["be","FUT.3"]},{"pieces":["laik","s?"],"glosses":["weather","MASC.NOM"]}]},{"lv":"Vasarā laiks ir silts un saulains.","literal":"in.summer weather is warm and sunny.","en":"In summer the weather is warm and sunny.","words":[{"pieces":["Vasar","ā"],"glosses":["summer","LOC"]},{"pieces":["laik","s"],"glosses":["weather","MASC.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["silt","s"],"glosses":["warm","MASC.NOM"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["saulain","s."],"glosses":["sunny","MASC.NOM"]}]},{"lv":"Vai es varētu runāt ar Ainu?","literal":"Q I would.can to.speak with Aina?","en":"Could I speak to Aina?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["es"],"glosses":["I"]},{"pieces":["varē","t","u"],"glosses":["can","COND",null]},{"pieces":["runā","t"],"glosses":["speak","INF"]},{"pieces":["ar"],"glosses":["with"]},{"pieces":["Ain","u?"],"glosses":["Aina","ACC"]}]},{"lv":"Pasakiet, lūdzu, lai viņa man piezvana.","literal":"tell, please, that she to.me calls.","en":"Please tell her to phone me.","words":[{"pieces":["Pa","sak","iet,"],"glosses":["PFX","say","IMP.PL"]},{"pieces":["lūdzu,"],"glosses":["please"]},{"pieces":["lai"],"glosses":["that"]},{"pieces":["viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["man"],"glosses":["me.DAT"]},{"pieces":["pie","zvana."],"glosses":["PFX","call.3"]}]},{"lv":"Vakar mēs braucām uz Ventspili.","literal":"yesterday we travelled to Ventspils.","en":"Yesterday we drove to Ventspils.","words":[{"pieces":["Vakar"],"glosses":["yesterday"]},{"pieces":["mēs"],"glosses":["we"]},{"pieces":["brauc","ām"],"glosses":["travel","PST.1PL"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["Ventspil","i."],"glosses":["Ventspils","ACC"]}]},{"lv":"Rīt es pirkšu jaunas kurpes.","literal":"tomorrow I will.buy new shoes.","en":"Tomorrow I'll buy new shoes.","words":[{"pieces":["Rīt"],"glosses":["tomorrow"]},{"pieces":["es"],"glosses":["I"]},{"pieces":["pirk","š","u"],"glosses":["buy","FUT","1SG"]},{"pieces":["jaun","as"],"glosses":["new","FEM.ACC.PL"]},{"pieces":["kurp","es."],"glosses":["shoe","FEM.ACC.PL"]}]},{"lv":"Bērni spēlējās dārzā visu dienu.","literal":"children played in.garden all day.","en":"The children played in the garden all day.","words":[{"pieces":["Bērn","i"],"glosses":["child","NOM.PL"]},{"pieces":["spēlē","j","ās"],"glosses":["play",null,"PST.3.REFL"]},{"pieces":["dārz","ā"],"glosses":["garden","LOC"]},{"pieces":["vis","u"],"glosses":["all","ACC"]},{"pieces":["dien","u."],"glosses":["day","ACC"]}]},{"lv":"Vai tu jau esi paēdis?","literal":"Q you already are eaten?","en":"Have you eaten already?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["jau"],"glosses":["already"]},{"pieces":["es","i"],"glosses":["be","2SG"]},{"pieces":["pa","ēd","is?"],"glosses":["PFX","eat","PPA.MASC"]}]},{"lv":"Māte gatavoja vakariņas virtuvē.","literal":"mother cooked dinner in.kitchen.","en":"Mother was cooking dinner in the kitchen.","words":[{"pieces":["Māt","e"],"glosses":["mother","NOM"]},{"pieces":["gatavo","j","a"],"glosses":["cook",null,"PST.3"]},{"pieces":["vakariņ","as"],"glosses":["dinner","ACC.PL"]},{"pieces":["virtuv","ē."],"glosses":["kitchen","LOC"]}]},{"lv":"Mēs redzēsim vecvecākus svētdien.","literal":"we will.see grandparents on.Sunday.","en":"We'll see our grandparents on Sunday.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["redzē","s","im"],"glosses":["see","FUT","1PL"]},{"pieces":["vecvecāk","us"],"glosses":["grandparent","ACC.PL"]},{"pieces":["svētdien."],"glosses":["Sunday"]}]},{"lv":"Viņš aizmirsa savu somu vilcienā.","literal":"he forgot own bag in.train.","en":"He forgot his bag on the train.","words":[{"pieces":["Viņš"],"glosses":["he"]},{"pieces":["aiz","mirs","a"],"glosses":["PFX","forget","PST.3"]},{"pieces":["sav","u"],"glosses":["own","ACC"]},{"pieces":["som","u"],"glosses":["bag","ACC"]},{"pieces":["vilcien","ā."],"glosses":["train","LOC"]}]},{"lv":"Es negribu šodien nekur iet.","literal":"I not.want today nowhere to.go.","en":"I don't want to go anywhere today.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["ne","grib","u"],"glosses":["NEG","want","1SG"]},{"pieces":["šodien"],"glosses":["today"]},{"pieces":["nekur"],"glosses":["nowhere"]},{"pieces":["ie","t."],"glosses":["go","INF"]}]},{"lv":"Kad tu atgriezīsies no Vācijas?","literal":"when you will.return from of.Germany?","en":"When will you come back from Germany?","words":[{"pieces":["Kad"],"glosses":["when"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["at","griez","īs","ies"],"glosses":["PFX","turn","FUT","2SG.REFL"]},{"pieces":["no"],"glosses":["from"]},{"pieces":["Vācij","as?"],"glosses":["Germany","GEN"]}]},{"lv":"Suns skrēja pa parku ātri.","literal":"dog ran along park quickly.","en":"The dog ran quickly through the park.","words":[{"pieces":["Suns"],"glosses":["dog"]},{"pieces":["skrē","j","a"],"glosses":["run",null,"PST.3"]},{"pieces":["pa"],"glosses":["along"]},{"pieces":["park","u"],"glosses":["park","ACC"]},{"pieces":["ātr","i."],"glosses":["quick","ADV"]}]},{"lv":"Es vienmēr dzeru kafiju no rīta.","literal":"I always drink coffee from of.morning.","en":"I always drink coffee in the morning.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["vienmēr"],"glosses":["always"]},{"pieces":["dzer","u"],"glosses":["drink","1SG"]},{"pieces":["kafij","u"],"glosses":["coffee","ACC"]},{"pieces":["no"],"glosses":["from"]},{"pieces":["rīt","a."],"glosses":["morning","GEN"]}]},{"lv":"Vai jūs dzirdējāt to jauno dziesmu?","literal":"Q you.guys heard that new song?","en":"Did you guys hear that new song?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["jūs"],"glosses":["you.PL"]},{"pieces":["dzirdē","j","āt"],"glosses":["hear",null,"PST.2PL"]},{"pieces":["t","o"],"glosses":["that","ACC"]},{"pieces":["jaun","o"],"glosses":["new","DEF.ACC"]},{"pieces":["dziesm","u?"],"glosses":["song","ACC"]}]},{"lv":"Viņa uzrakstīja garu vēstuli draugam.","literal":"she wrote long letter to.friend.","en":"She wrote a long letter to a friend.","words":[{"pieces":["Viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["uz","rakstī","j","a"],"glosses":["PFX","write",null,"PST.3"]},{"pieces":["gar","u"],"glosses":["long","ACC"]},{"pieces":["vēstul","i"],"glosses":["letter","ACC"]},{"pieces":["draug","am."],"glosses":["friend","DAT"]}]},{"lv":"Mums vajag nopirkt maizi un pienu.","literal":"to.us need to.buy bread and milk.","en":"We need to buy bread and milk.","words":[{"pieces":["Mums"],"glosses":["us.DAT"]},{"pieces":["vajag"],"glosses":["need.3"]},{"pieces":["no","pirk","t"],"glosses":["PFX","buy","INF"]},{"pieces":["maiz","i"],"glosses":["bread","ACC"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["pien","u."],"glosses":["milk","ACC"]}]},{"lv":"Tēvs strādāja fabrikā daudzus gadus.","literal":"father worked in.factory many years.","en":"Father worked in a factory for many years.","words":[{"pieces":["Tēv","s"],"glosses":["father","NOM"]},{"pieces":["strādā","j","a"],"glosses":["work",null,"PST.3"]},{"pieces":["fabrik","ā"],"glosses":["factory","LOC"]},{"pieces":["daudz","us"],"glosses":["many","ACC.PL"]},{"pieces":["gad","us."],"glosses":["year","ACC.PL"]}]},{"lv":"Es domāju, ka rīt līs lietus.","literal":"I think, that tomorrow will.rain rain.","en":"I think it'll rain tomorrow.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["domā","j","u,"],"glosses":["think",null,"1SG"]},{"pieces":["ka"],"glosses":["that"]},{"pieces":["rīt"],"glosses":["tomorrow"]},{"pieces":["lī","s"],"glosses":["rain","FUT.3"]},{"pieces":["liet","us."],"glosses":["rain","NOM"]}]},{"lv":"Vai tu vari man palīdzēt?","literal":"Q you can to.me to.help?","en":"Can you help me?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["var","i"],"glosses":["can","2SG"]},{"pieces":["man"],"glosses":["me.DAT"]},{"pieces":["palīdzē","t?"],"glosses":["help","INF"]}]},{"lv":"Viņi dzīvoja Amerikā desmit gadus.","literal":"they lived in.America ten years.","en":"They lived in America for ten years.","words":[{"pieces":["Viņ","i"],"glosses":["3","NOM.PL"]},{"pieces":["dzīvo","j","a"],"glosses":["live",null,"PST.3"]},{"pieces":["Amerik","ā"],"glosses":["America","LOC"]},{"pieces":["desmit"],"glosses":["ten"]},{"pieces":["gad","us."],"glosses":["year","ACC.PL"]}]},{"lv":"Es esmu ļoti noguris pēc darba.","literal":"I am very tired after of.work.","en":"I'm very tired after work.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["es","mu"],"glosses":["be","1SG"]},{"pieces":["ļoti"],"glosses":["very"]},{"pieces":["nogur","is"],"glosses":["tire","PPA.MASC"]},{"pieces":["pēc"],"glosses":["after"]},{"pieces":["darb","a."],"glosses":["work","GEN"]}]},{"lv":"Mēs iesim uz teātri piektdienas vakarā.","literal":"we will.go to theatre of.Friday in.evening.","en":"We'll go to the theatre on Friday evening.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["ie","s","im"],"glosses":["go","FUT","1PL"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["teātr","i"],"glosses":["theatre","ACC"]},{"pieces":["piektdien","as"],"glosses":["Friday","GEN"]},{"pieces":["vakar","ā."],"glosses":["evening","LOC"]}]},{"lv":"Kaķis guļ uz siltā palodzes.","literal":"cat sleeps on of.warm of.windowsill.","en":"The cat is sleeping on the warm windowsill.","words":[{"pieces":["Kaķ","is"],"glosses":["cat","NOM"]},{"pieces":["guļ"],"glosses":["sleep.3"]},{"pieces":["uz"],"glosses":["on"]},{"pieces":["silt","ā"],"glosses":["warm","DEF.GEN"]},{"pieces":["palodz","es."],"glosses":["windowsill","GEN"]}]},{"lv":"Vai viņa runā angliski?","literal":"Q she speaks in.English?","en":"Does she speak English?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["runā"],"glosses":["speak.3"]},{"pieces":["anglisk","i?"],"glosses":["English","ADV"]}]},{"lv":"Es gribētu tasi tējas ar medu.","literal":"I would.want cup of.tea with honey.","en":"I'd like a cup of tea with honey.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["gribē","t","u"],"glosses":["want","COND",null]},{"pieces":["tas","i"],"glosses":["cup","ACC"]},{"pieces":["tēj","as"],"glosses":["tea","GEN"]},{"pieces":["ar"],"glosses":["with"]},{"pieces":["med","u."],"glosses":["honey","ACC"]}]},{"lv":"Pagājušajā gadā mēs apmeklējām Igauniju.","literal":"in.last in.year we visited Estonia.","en":"Last year we visited Estonia.","words":[{"pieces":["Pagājuš","ajā"],"glosses":["last","DEF.LOC"]},{"pieces":["gad","ā"],"glosses":["year","LOC"]},{"pieces":["mēs"],"glosses":["we"]},{"pieces":["apmeklē","j","ām"],"glosses":["visit",null,"PST.1PL"]},{"pieces":["Igaunij","u."],"glosses":["Estonia","ACC"]}]},{"lv":"Man patīk lasīt grāmatas vakaros.","literal":"to.me pleases to.read books in.evenings.","en":"I like reading books in the evenings.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["patīk"],"glosses":["please.3"]},{"pieces":["lasī","t"],"glosses":["read","INF"]},{"pieces":["grāmat","as"],"glosses":["book","ACC.PL"]},{"pieces":["vakar","os."],"glosses":["evening","LOC.PL"]}]},{"lv":"Viņš nekad nav bijis Latvijā.","literal":"he never not.is been in.Latvia.","en":"He has never been to Latvia.","words":[{"pieces":["Viņš"],"glosses":["he"]},{"pieces":["nekad"],"glosses":["never"]},{"pieces":["nav"],"glosses":["NEG.be.3"]},{"pieces":["bij","is"],"glosses":["be.PPA","MASC"]},{"pieces":["Latvij","ā."],"glosses":["Latvia","LOC"]}]},{"lv":"Cikos tu parasti ej gulēt?","literal":"at.what.time you usually go to.sleep?","en":"What time do you usually go to bed?","words":[{"pieces":["Cik","os"],"glosses":["what","LOC.PL"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["parasti"],"glosses":["usually"]},{"pieces":["ej"],"glosses":["go.2SG"]},{"pieces":["gulē","t?"],"glosses":["sleep","INF"]}]},{"lv":"Mēs peldējāmies ezerā vasarā.","literal":"we swam in.lake in.summer.","en":"We swam in the lake in summer.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["peldē","j","ām","ies"],"glosses":["swim",null,"PST.1PL","REFL"]},{"pieces":["ezer","ā"],"glosses":["lake","LOC"]},{"pieces":["vasar","ā."],"glosses":["summer","LOC"]}]},{"lv":"Lūdzu, aizver logu, ir auksti.","literal":"please close window, is coldly.","en":"Please close the window, it's cold.","words":[{"pieces":["Lūdzu,"],"glosses":["please"]},{"pieces":["aiz","ver"],"glosses":["PFX","close.IMP.2SG"]},{"pieces":["log","u,"],"glosses":["window","ACC"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["auks","ti."],"glosses":["cold","ADV"]}]},{"lv":"Bērns raud, jo ir izsalcis.","literal":"child cries, because is hungry.","en":"The child is crying because he's hungry.","words":[{"pieces":["Bērn","s"],"glosses":["child","NOM"]},{"pieces":["raud,"],"glosses":["cry.3"]},{"pieces":["jo"],"glosses":["because"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["izsalc","is."],"glosses":["hunger","PPA.MASC"]}]},{"lv":"Es būšu mājās ap sešiem.","literal":"I will.be at.home around six.","en":"I'll be home around six.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["bū","š","u"],"glosses":["be","FUT","1SG"]},{"pieces":["māj","ās"],"glosses":["home","LOC.PL"]},{"pieces":["ap"],"glosses":["around"]},{"pieces":["seš","iem."],"glosses":["six","DAT.PL"]}]},{"lv":"Vecmāmiņa stāstīja mums pasakas.","literal":"grandmother told to.us tales.","en":"Grandmother told us fairy tales.","words":[{"pieces":["Vecmāmiņ","a"],"glosses":["grandmother","NOM"]},{"pieces":["stāstī","j","a"],"glosses":["tell",null,"PST.3"]},{"pieces":["mums"],"glosses":["us.DAT"]},{"pieces":["pasak","as."],"glosses":["tale","ACC.PL"]}]},{"lv":"Vai tev garšo latviešu ēdiens?","literal":"Q to.you is.tasty of.Latvian food?","en":"Do you like Latvian food?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tev"],"glosses":["you.SG.DAT"]},{"pieces":["garšo"],"glosses":["be.tasty.3"]},{"pieces":["latviešu"],"glosses":["Latvian.GEN"]},{"pieces":["ēdien","s?"],"glosses":["food","NOM"]}]},{"lv":"Mašīna stāv pie mājas.","literal":"car stands by of.house.","en":"The car is parked by the house.","words":[{"pieces":["Mašīn","a"],"glosses":["car","NOM"]},{"pieces":["stāv"],"glosses":["stand.3"]},{"pieces":["pie"],"glosses":["by"]},{"pieces":["māj","as."],"glosses":["house","GEN"]}]},{"lv":"Es nopirku dāvanu savai māsai.","literal":"I bought gift to.own to.sister.","en":"I bought a gift for my sister.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["no","pirk","u"],"glosses":["PFX","buy","PST.1SG"]},{"pieces":["dāvan","u"],"glosses":["gift","ACC"]},{"pieces":["sav","ai"],"glosses":["own","FEM.DAT"]},{"pieces":["mās","ai."],"glosses":["sister","DAT"]}]},{"lv":"Viņi gribēja iet pastaigā parkā.","literal":"they wanted to.go on.walk in.park.","en":"They wanted to go for a walk in the park.","words":[{"pieces":["Viņ","i"],"glosses":["3","NOM.PL"]},{"pieces":["gribē","j","a"],"glosses":["want",null,"PST.3"]},{"pieces":["ie","t"],"glosses":["go","INF"]},{"pieces":["pastaig","ā"],"glosses":["walk","LOC"]},{"pieces":["park","ā."],"glosses":["park","LOC"]}]},{"lv":"Cik maksā biļete uz koncertu?","literal":"how.much costs ticket to concert?","en":"How much is a ticket to the concert?","words":[{"pieces":["Cik"],"glosses":["how.much"]},{"pieces":["maksā"],"glosses":["cost.3"]},{"pieces":["biļet","e"],"glosses":["ticket","NOM"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["koncert","u?"],"glosses":["concert","ACC"]}]},{"lv":"Mēs esam dzīvojuši Rīgā piecus gadus.","literal":"we are lived in.Riga five years.","en":"We've lived in Riga for five years.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["es","am"],"glosses":["be","1PL"]},{"pieces":["dzīvo","juš","i"],"glosses":["live","PPA","MASC.PL"]},{"pieces":["Rīg","ā"],"glosses":["Riga","LOC"]},{"pieces":["piec","us"],"glosses":["five","ACC.PL"]},{"pieces":["gad","us."],"glosses":["year","ACC.PL"]}]},{"lv":"Vai tu redzēji vakar Māri?","literal":"Q you saw yesterday Maris?","en":"Did you see Māris yesterday?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["redzē","j","i"],"glosses":["see",null,"PST.2SG"]},{"pieces":["vakar"],"glosses":["yesterday"]},{"pieces":["Mār","i?"],"glosses":["Maris","ACC"]}]},{"lv":"Meitene dzied skaistu dziesmu.","literal":"girl sings beautiful song.","en":"The girl is singing a beautiful song.","words":[{"pieces":["Meiten","e"],"glosses":["girl","NOM"]},{"pieces":["dzied"],"glosses":["sing.3"]},{"pieces":["skaist","u"],"glosses":["beautiful","ACC"]},{"pieces":["dziesm","u."],"glosses":["song","ACC"]}]},{"lv":"Man šodien nav laika.","literal":"to.me today not.is of.time.","en":"I don't have time today.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["šodien"],"glosses":["today"]},{"pieces":["nav"],"glosses":["NEG.be.3"]},{"pieces":["laik","a."],"glosses":["time","GEN"]}]},{"lv":"Viņš atvēra durvis un iegāja.","literal":"he opened door and entered.","en":"He opened the door and went in.","words":[{"pieces":["Viņš"],"glosses":["he"]},{"pieces":["at","vēr","a"],"glosses":["PFX","open","PST.3"]},{"pieces":["durv","is"],"glosses":["door","ACC.PL"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["ie","gāj","a."],"glosses":["PFX","go.PST","3"]}]},{"lv":"Lūdzu, iedod man to grāmatu.","literal":"please give to.me that book.","en":"Please give me that book.","words":[{"pieces":["Lūdzu,"],"glosses":["please"]},{"pieces":["ie","dod"],"glosses":["PFX","give.IMP.2SG"]},{"pieces":["man"],"glosses":["me.DAT"]},{"pieces":["t","o"],"glosses":["that","ACC"]},{"pieces":["grāmat","u."],"glosses":["book","ACC"]}]},{"lv":"Rīt būs saulains un silts laiks.","literal":"tomorrow will.be sunny and warm weather.","en":"Tomorrow the weather will be sunny and warm.","words":[{"pieces":["Rīt"],"glosses":["tomorrow"]},{"pieces":["bū","s"],"glosses":["be","FUT.3"]},{"pieces":["saulain","s"],"glosses":["sunny","NOM"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["silt","s"],"glosses":["warm","NOM"]},{"pieces":["laik","s."],"glosses":["weather","NOM"]}]},{"lv":"Es katru rītu skrienu pa mežu.","literal":"I every morning run along forest.","en":"I run through the forest every morning.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["katr","u"],"glosses":["every","ACC"]},{"pieces":["rīt","u"],"glosses":["morning","ACC"]},{"pieces":["skrien","u"],"glosses":["run","1SG"]},{"pieces":["pa"],"glosses":["along"]},{"pieces":["mež","u."],"glosses":["forest","ACC"]}]},{"lv":"Vai jūs varētu runāt lēnāk?","literal":"Q you.guys would.can to.speak more.slowly?","en":"Could you guys speak more slowly?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["jūs"],"glosses":["you.PL"]},{"pieces":["varē","t","u"],"glosses":["can","COND",null]},{"pieces":["runā","t"],"glosses":["speak","INF"]},{"pieces":["lēn","āk?"],"glosses":["slow","CMPR.ADV"]}]},{"lv":"Mans brālis mācās universitātē.","literal":"my brother studies at.university.","en":"My brother studies at university.","words":[{"pieces":["Man","s"],"glosses":["my","MASC.NOM"]},{"pieces":["brāl","is"],"glosses":["brother","NOM"]},{"pieces":["māc","ās"],"glosses":["study","3.REFL"]},{"pieces":["universitāt","ē."],"glosses":["university","LOC"]}]},{"lv":"Es aizmirsu, kur noliku atslēgas.","literal":"I forgot, where put keys.","en":"I forgot where I put the keys.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["aiz","mirs","u,"],"glosses":["PFX","forget","PST.1SG"]},{"pieces":["kur"],"glosses":["where"]},{"pieces":["no","lik","u"],"glosses":["PFX","put","PST.1SG"]},{"pieces":["atslēg","as."],"glosses":["key","ACC.PL"]}]},{"lv":"Viņi apprecējās pagājušajā vasarā.","literal":"they married in.last in.summer.","en":"They got married last summer.","words":[{"pieces":["Viņ","i"],"glosses":["3","NOM.PL"]},{"pieces":["ap","precē","j","ās"],"glosses":["PFX","marry",null,"PST.3.REFL"]},{"pieces":["pagājuš","ajā"],"glosses":["last","DEF.LOC"]},{"pieces":["vasar","ā."],"glosses":["summer","LOC"]}]},{"lv":"Cik ilgi tu mācies latviešu valodu?","literal":"how long you study of.Latvian language?","en":"How long have you been learning Latvian?","words":[{"pieces":["Cik"],"glosses":["how"]},{"pieces":["ilgi"],"glosses":["long"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["māc","ies"],"glosses":["study","2SG.REFL"]},{"pieces":["latviešu"],"glosses":["Latvian.GEN"]},{"pieces":["valod","u?"],"glosses":["language","ACC"]}]},{"lv":"Saule spīd, un putni dzied.","literal":"sun shines, and birds sing.","en":"The sun is shining and the birds are singing.","words":[{"pieces":["Saul","e"],"glosses":["sun","NOM"]},{"pieces":["spīd,"],"glosses":["shine.3"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["putn","i"],"glosses":["bird","NOM.PL"]},{"pieces":["dzied."],"glosses":["sing.3"]}]},{"lv":"Es būtu laimīgs, ja man būtu vairāk laika.","literal":"I would.be happy, if to.me would.be more of.time.","en":"I'd be happy if I had more time.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["bū","t","u"],"glosses":["be","COND",null]},{"pieces":["laimīg","s,"],"glosses":["happy","MASC.NOM"]},{"pieces":["ja"],"glosses":["if"]},{"pieces":["man"],"glosses":["me.DAT"]},{"pieces":["bū","t","u"],"glosses":["be","COND",null]},{"pieces":["vairāk"],"glosses":["more"]},{"pieces":["laik","a."],"glosses":["time","GEN"]}]},{"lv":"Viņa nolika grāmatu uz galda.","literal":"she put book on of.table.","en":"She put the book on the table.","words":[{"pieces":["Viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["no","lik","a"],"glosses":["PFX","put","PST.3"]},{"pieces":["grāmat","u"],"glosses":["book","ACC"]},{"pieces":["uz"],"glosses":["on"]},{"pieces":["gald","a."],"glosses":["table","GEN"]}]},{"lv":"Mums patīk ceļot pa Eiropu.","literal":"to.us pleases to.travel around Europe.","en":"We like travelling around Europe.","words":[{"pieces":["Mums"],"glosses":["us.DAT"]},{"pieces":["patīk"],"glosses":["please.3"]},{"pieces":["ceļo","t"],"glosses":["travel","INF"]},{"pieces":["pa"],"glosses":["around"]},{"pieces":["Eirop","u."],"glosses":["Europe","ACC"]}]},{"lv":"Tu esi ļoti laipns cilvēks.","literal":"you are very kind person.","en":"You are a very kind person.","words":[{"pieces":["Tu"],"glosses":["you.SG"]},{"pieces":["es","i"],"glosses":["be","2SG"]},{"pieces":["ļoti"],"glosses":["very"]},{"pieces":["laipn","s"],"glosses":["kind","MASC.NOM"]},{"pieces":["cilvēk","s."],"glosses":["person","NOM"]}]},{"lv":"Vilciens kavējas par piecpadsmit minūtēm.","literal":"train is.late by fifteen by.minutes.","en":"The train is fifteen minutes late.","words":[{"pieces":["Vilcien","s"],"glosses":["train","NOM"]},{"pieces":["kavē","j","as"],"glosses":["delay",null,"3.REFL"]},{"pieces":["par"],"glosses":["by"]},{"pieces":["piecpadsmit"],"glosses":["fifteen"]},{"pieces":["minūt","ēm."],"glosses":["minute","DAT.PL"]}]},{"lv":"Es negribēju tevi apbēdināt.","literal":"I not.wanted you to.sadden.","en":"I didn't mean to upset you.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["ne","gribē","j","u"],"glosses":["NEG","want",null,"PST.1SG"]},{"pieces":["tev","i"],"glosses":["you.SG","ACC"]},{"pieces":["ap","bēdinā","t."],"glosses":["PFX","sadden","INF"]}]},{"lv":"Vai bērni jau aizmiga?","literal":"Q children already fell.asleep?","en":"Have the children fallen asleep already?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["bērn","i"],"glosses":["child","NOM.PL"]},{"pieces":["jau"],"glosses":["already"]},{"pieces":["aiz","mig","a?"],"glosses":["PFX","sleep","PST.3"]}]},{"lv":"Mēs celsim jaunu māju nākamgad.","literal":"we will.build new house next.year.","en":"We'll build a new house next year.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["cel","s","im"],"glosses":["build","FUT","1PL"]},{"pieces":["jaun","u"],"glosses":["new","ACC"]},{"pieces":["māj","u"],"glosses":["house","ACC"]},{"pieces":["nākamgad."],"glosses":["next.year"]}]},{"lv":"Es to izdarīšu rīt no rīta.","literal":"I it will.do tomorrow from of.morning.","en":"I'll do it tomorrow morning.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["t","o"],"glosses":["it","ACC"]},{"pieces":["iz","darī","š","u"],"glosses":["PFX","do","FUT","1SG"]},{"pieces":["rīt"],"glosses":["tomorrow"]},{"pieces":["no"],"glosses":["from"]},{"pieces":["rīt","a."],"glosses":["morning","GEN"]}]},{"lv":"Viņš dzīvo viens lielā dzīvoklī.","literal":"he lives alone in.big in.flat.","en":"He lives alone in a big flat.","words":[{"pieces":["Viņš"],"glosses":["he"]},{"pieces":["dzīvo"],"glosses":["live.3"]},{"pieces":["viens"],"glosses":["alone"]},{"pieces":["liel","ā"],"glosses":["big","DEF.LOC"]},{"pieces":["dzīvokl","ī."],"glosses":["flat","LOC"]}]},{"lv":"Lūdzu, pastāsti man par savu ceļojumu.","literal":"please tell to.me about own trip.","en":"Please tell me about your trip.","words":[{"pieces":["Lūdzu,"],"glosses":["please"]},{"pieces":["pa","stāsti"],"glosses":["PFX","tell.IMP.2SG"]},{"pieces":["man"],"glosses":["me.DAT"]},{"pieces":["par"],"glosses":["about"]},{"pieces":["sav","u"],"glosses":["own","ACC"]},{"pieces":["ceļojum","u."],"glosses":["trip","ACC"]}]},{"lv":"Man šķiet, ka viņa ir slima.","literal":"to.me seems, that she is sick.","en":"I think she's ill.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["šķiet,"],"glosses":["seem.3"]},{"pieces":["ka"],"glosses":["that"]},{"pieces":["viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["slim","a."],"glosses":["sick","FEM.NOM"]}]},{"lv":"Bērni zīmēja ar krāsainiem zīmuļiem.","literal":"children drew with coloured with.pencils.","en":"The children were drawing with coloured pencils.","words":[{"pieces":["Bērn","i"],"glosses":["child","NOM.PL"]},{"pieces":["zīmē","j","a"],"glosses":["draw",null,"PST.3"]},{"pieces":["ar"],"glosses":["with"]},{"pieces":["krāsain","iem"],"glosses":["coloured","DAT.PL"]},{"pieces":["zīmuļ","iem."],"glosses":["pencil","DAT.PL"]}]},{"lv":"Vai tu gribi kafiju vai tēju?","literal":"Q you want coffee or tea?","en":"Do you want coffee or tea?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["grib","i"],"glosses":["want","2SG"]},{"pieces":["kafij","u"],"glosses":["coffee","ACC"]},{"pieces":["vai"],"glosses":["or"]},{"pieces":["tēj","u?"],"glosses":["tea","ACC"]}]},{"lv":"Es nekad neaizmirsīšu šo dienu.","literal":"I never not.will.forget this day.","en":"I'll never forget this day.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["nekad"],"glosses":["never"]},{"pieces":["ne","aizmirs","ī","š","u"],"glosses":["NEG","forget",null,"FUT","1SG"]},{"pieces":["š","o"],"glosses":["this","ACC"]},{"pieces":["dien","u."],"glosses":["day","ACC"]}]},{"lv":"Viņi devās uz jūru atpūsties.","literal":"they set.off to sea to.rest.","en":"They went to the seaside to relax.","words":[{"pieces":["Viņ","i"],"glosses":["3","NOM.PL"]},{"pieces":["dev","ās"],"glosses":["set.off","PST.3.REFL"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["jūr","u"],"glosses":["sea","ACC"]},{"pieces":["atpūs","ties."],"glosses":["rest","INF.REFL"]}]},{"lv":"Cik tālu ir līdz stacijai?","literal":"how far is to to.station?","en":"How far is it to the station?","words":[{"pieces":["Cik"],"glosses":["how"]},{"pieces":["tālu"],"glosses":["far"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["līdz"],"glosses":["to"]},{"pieces":["stacij","ai?"],"glosses":["station","DAT"]}]},{"lv":"Es labprāt tev palīdzētu.","literal":"I gladly to.you would.help.","en":"I'd gladly help you.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["labprāt"],"glosses":["gladly"]},{"pieces":["tev"],"glosses":["you.SG.DAT"]},{"pieces":["palīdzē","t","u."],"glosses":["help","COND",null]}]},{"lv":"Māsa mazgā traukus virtuvē.","literal":"sister washes dishes in.kitchen.","en":"My sister is washing the dishes in the kitchen.","words":[{"pieces":["Mās","a"],"glosses":["sister","NOM"]},{"pieces":["mazgā"],"glosses":["wash.3"]},{"pieces":["trauk","us"],"glosses":["dish","ACC.PL"]},{"pieces":["virtuv","ē."],"glosses":["kitchen","LOC"]}]},{"lv":"Vai tev ir brālis vai māsa?","literal":"Q to.you is brother or sister?","en":"Do you have a brother or a sister?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tev"],"glosses":["you.SG.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["brāl","is"],"glosses":["brother","NOM"]},{"pieces":["vai"],"glosses":["or"]},{"pieces":["mās","a?"],"glosses":["sister","NOM"]}]},{"lv":"Mēs klausījāmies radio visu vakaru.","literal":"we listened radio all evening.","en":"We listened to the radio all evening.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["klausī","j","ām","ies"],"glosses":["listen",null,"PST.1PL","REFL"]},{"pieces":["radio"],"glosses":["radio"]},{"pieces":["vis","u"],"glosses":["all","ACC"]},{"pieces":["vakar","u."],"glosses":["evening","ACC"]}]},{"lv":"Viņa smaidīja, kad ieraudzīja mani.","literal":"she smiled, when caught.sight me.","en":"She smiled when she saw me.","words":[{"pieces":["Viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["smaidī","j","a,"],"glosses":["smile",null,"PST.3"]},{"pieces":["kad"],"glosses":["when"]},{"pieces":["ie","raudzī","j","a"],"glosses":["PFX","sight",null,"PST.3"]},{"pieces":["man","i."],"glosses":["1SG","ACC"]}]},{"lv":"Es gribu iemācīties spēlēt ģitāru.","literal":"I want to.learn to.play guitar.","en":"I want to learn to play the guitar.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["grib","u"],"glosses":["want","1SG"]},{"pieces":["ie","mācī","ties"],"glosses":["PFX","learn","INF.REFL"]},{"pieces":["spēlē","t"],"glosses":["play","INF"]},{"pieces":["ģitār","u."],"glosses":["guitar","ACC"]}]},{"lv":"Ārā snieg, un ir ļoti auksti.","literal":"outside snows, and is very coldly.","en":"It's snowing outside and it's very cold.","words":[{"pieces":["Ārā"],"glosses":["outside"]},{"pieces":["snieg,"],"glosses":["snow.3"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["ļoti"],"glosses":["very"]},{"pieces":["auks","ti."],"glosses":["cold","ADV"]}]},{"lv":"Viņš man apsolīja atnākt rīt.","literal":"he to.me promised to.come tomorrow.","en":"He promised me he'd come tomorrow.","words":[{"pieces":["Viņš"],"glosses":["he"]},{"pieces":["man"],"glosses":["me.DAT"]},{"pieces":["ap","solī","j","a"],"glosses":["PFX","promise",null,"PST.3"]},{"pieces":["at","nāk","t"],"glosses":["PFX","come","INF"]},{"pieces":["rīt."],"glosses":["tomorrow"]}]},{"lv":"Cik pulkstenis? Jau vēls.","literal":"how.much clock? already late.","en":"What time is it? It's already late.","words":[{"pieces":["Cik"],"glosses":["how.much"]},{"pieces":["pulksten","is?"],"glosses":["clock","NOM"]},{"pieces":["Jau"],"glosses":["already"]},{"pieces":["vēls."],"glosses":["late"]}]},{"lv":"Mēs nedrīkstam šeit smēķēt.","literal":"we not.may here to.smoke.","en":"We're not allowed to smoke here.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["ne","drīkst","am"],"glosses":["NEG","may","1PL"]},{"pieces":["šeit"],"glosses":["here"]},{"pieces":["smēķē","t."],"glosses":["smoke","INF"]}]},{"lv":"Es tev piezvanīšu vēlāk.","literal":"I to.you will.call later.","en":"I'll call you later.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["tev"],"glosses":["you.SG.DAT"]},{"pieces":["pie","zvanī","š","u"],"glosses":["PFX","call","FUT","1SG"]},{"pieces":["vēlāk."],"glosses":["later"]}]},{"lv":"Viņa vienmēr palīdz saviem vecākiem.","literal":"she always helps to.own to.parents.","en":"She always helps her parents.","words":[{"pieces":["Viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["vienmēr"],"glosses":["always"]},{"pieces":["palīdz"],"glosses":["help.3"]},{"pieces":["sav","iem"],"glosses":["own","DAT.PL"]},{"pieces":["vecāk","iem."],"glosses":["parent","DAT.PL"]}]},{"lv":"Vai šis autobuss iet uz centru?","literal":"Q this bus goes to centre?","en":"Does this bus go to the centre?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["šis"],"glosses":["this"]},{"pieces":["autobus","s"],"glosses":["bus","NOM"]},{"pieces":["iet"],"glosses":["go.3"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["centr","u?"],"glosses":["centre","ACC"]}]},{"lv":"Es esmu dzimusi Liepājā.","literal":"I am born in.Liepaja.","en":"I was born in Liepāja.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["es","mu"],"glosses":["be","1SG"]},{"pieces":["dzim","usi"],"glosses":["bear","PPA.FEM"]},{"pieces":["Liepāj","ā."],"glosses":["Liepaja","LOC"]}]},{"lv":"Bērni ēda saldējumu un smējās.","literal":"children ate ice.cream and laughed.","en":"The children ate ice cream and laughed.","words":[{"pieces":["Bērn","i"],"glosses":["child","NOM.PL"]},{"pieces":["ēd","a"],"glosses":["eat","PST.3"]},{"pieces":["saldējum","u"],"glosses":["ice.cream","ACC"]},{"pieces":["un"],"glosses":["and"]},{"pieces":["smē","j","ās."],"glosses":["laugh",null,"PST.3.REFL"]}]},{"lv":"Man ir jāaiziet uz aptieku.","literal":"to.me is must.go to chemist.","en":"I have to go to the chemist's.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["jā","aiziet"],"glosses":["DEB","go.off"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["aptiek","u."],"glosses":["chemist","ACC"]}]},{"lv":"Viņi runāja par politiku visu nakti.","literal":"they talked about politics all night.","en":"They talked about politics all night.","words":[{"pieces":["Viņ","i"],"glosses":["3","NOM.PL"]},{"pieces":["runā","j","a"],"glosses":["talk",null,"PST.3"]},{"pieces":["par"],"glosses":["about"]},{"pieces":["politik","u"],"glosses":["politics","ACC"]},{"pieces":["vis","u"],"glosses":["all","ACC"]},{"pieces":["nakt","i."],"glosses":["night","ACC"]}]},{"lv":"Es gribētu rezervēt galdu diviem.","literal":"I would.want to.reserve table for.two.","en":"I'd like to reserve a table for two.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["gribē","t","u"],"glosses":["want","COND",null]},{"pieces":["rezervē","t"],"glosses":["reserve","INF"]},{"pieces":["gald","u"],"glosses":["table","ACC"]},{"pieces":["div","iem."],"glosses":["two","DAT.PL"]}]},{"lv":"Tavs suns ir ļoti draudzīgs.","literal":"your dog is very friendly.","en":"Your dog is very friendly.","words":[{"pieces":["Tav","s"],"glosses":["your.SG","MASC.NOM"]},{"pieces":["suns"],"glosses":["dog"]},{"pieces":["ir"],"glosses":["be.3"]},{"pieces":["ļoti"],"glosses":["very"]},{"pieces":["draudzīg","s."],"glosses":["friendly","MASC.NOM"]}]},{"lv":"Mēs pazaudējām ceļu mežā.","literal":"we lost way in.forest.","en":"We got lost in the forest.","words":[{"pieces":["Mēs"],"glosses":["we"]},{"pieces":["pa","zaudē","j","ām"],"glosses":["PFX","lose",null,"PST.1PL"]},{"pieces":["ceļ","u"],"glosses":["way","ACC"]},{"pieces":["mež","ā."],"glosses":["forest","LOC"]}]},{"lv":"Vai tu vari man pateikt laiku?","literal":"Q you can to.me to.tell time?","en":"Can you tell me the time?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["var","i"],"glosses":["can","2SG"]},{"pieces":["man"],"glosses":["me.DAT"]},{"pieces":["pa","teik","t"],"glosses":["PFX","say","INF"]},{"pieces":["laik","u?"],"glosses":["time","ACC"]}]},{"lv":"Viņa dzīvos pie jūras nākamvasar.","literal":"she will.live by of.sea next.summer.","en":"She'll live by the sea next summer.","words":[{"pieces":["Viņ","a"],"glosses":["3","FEM.NOM"]},{"pieces":["dzīvo","s"],"glosses":["live","FUT.3"]},{"pieces":["pie"],"glosses":["by"]},{"pieces":["jūr","as"],"glosses":["sea","GEN"]},{"pieces":["nākamvasar."],"glosses":["next.summer"]}]},{"lv":"Es tikko pabeidzu lasīt grāmatu.","literal":"I just.now finished to.read book.","en":"I've just finished reading the book.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["tikko"],"glosses":["just.now"]},{"pieces":["pa","beidz","u"],"glosses":["PFX","finish","PST.1SG"]},{"pieces":["lasī","t"],"glosses":["read","INF"]},{"pieces":["grāmat","u."],"glosses":["book","ACC"]}]},{"lv":"Puika kāpa kokā kā vāvere.","literal":"boy climbed in.tree like squirrel.","en":"The boy climbed the tree like a squirrel.","words":[{"pieces":["Puik","a"],"glosses":["boy","NOM"]},{"pieces":["kāp","a"],"glosses":["climb","PST.3"]},{"pieces":["kok","ā"],"glosses":["tree","LOC"]},{"pieces":["kā"],"glosses":["like"]},{"pieces":["vāver","e."],"glosses":["squirrel","NOM"]}]},{"lv":"Man vajadzēja tavu palīdzību vakar.","literal":"to.me was.needed your help yesterday.","en":"I needed your help yesterday.","words":[{"pieces":["Man"],"glosses":["me.DAT"]},{"pieces":["vajadzē","j","a"],"glosses":["need",null,"PST.3"]},{"pieces":["tav","u"],"glosses":["your.SG","ACC"]},{"pieces":["palīdzīb","u"],"glosses":["help","ACC"]},{"pieces":["vakar."],"glosses":["yesterday"]}]},{"lv":"Vai jūs jau esat pabeiguši darbu?","literal":"Q you.guys already are finished work?","en":"Have you guys finished the work already?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["jūs"],"glosses":["you.PL"]},{"pieces":["jau"],"glosses":["already"]},{"pieces":["es","at"],"glosses":["be","2PL"]},{"pieces":["pa","beig","uš","i"],"glosses":["PFX","finish","PPA","MASC.PL"]},{"pieces":["darb","u?"],"glosses":["work","ACC"]}]},{"lv":"Es domāju par tevi visu dienu.","literal":"I thought about you all day.","en":"I was thinking about you all day.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["domā","j","u"],"glosses":["think",null,"PST.1SG"]},{"pieces":["par"],"glosses":["about"]},{"pieces":["tev","i"],"glosses":["you.SG","ACC"]},{"pieces":["vis","u"],"glosses":["all","ACC"]},{"pieces":["dien","u."],"glosses":["day","ACC"]}]},{"lv":"Ziemā mēs bieži slēpojam kalnos.","literal":"in.winter we often ski in.mountains.","en":"In winter we often ski in the mountains.","words":[{"pieces":["Ziem","ā"],"glosses":["winter","LOC"]},{"pieces":["mēs"],"glosses":["we"]},{"pieces":["bieži"],"glosses":["often"]},{"pieces":["slēpo","j","am"],"glosses":["ski",null,"1PL"]},{"pieces":["kaln","os."],"glosses":["mountain","LOC.PL"]}]},{"lv":"Viņš nopirka māju pie ezera.","literal":"he bought house by of.lake.","en":"He bought a house by the lake.","words":[{"pieces":["Viņš"],"glosses":["he"]},{"pieces":["no","pirk","a"],"glosses":["PFX","buy","PST.3"]},{"pieces":["māj","u"],"glosses":["house","ACC"]},{"pieces":["pie"],"glosses":["by"]},{"pieces":["ezer","a."],"glosses":["lake","GEN"]}]},{"lv":"Es ceru, ka viss būs labi.","literal":"I hope, that everything will.be well.","en":"I hope everything will be okay.","words":[{"pieces":["Es"],"glosses":["I"]},{"pieces":["cer","u,"],"glosses":["hope","1SG"]},{"pieces":["ka"],"glosses":["that"]},{"pieces":["viss"],"glosses":["everything"]},{"pieces":["bū","s"],"glosses":["be","FUT.3"]},{"pieces":["labi."],"glosses":["well"]}]},{"lv":"Kaķis noķēra peli virtuvē.","literal":"cat caught mouse in.kitchen.","en":"The cat caught a mouse in the kitchen.","words":[{"pieces":["Kaķ","is"],"glosses":["cat","NOM"]},{"pieces":["no","ķēr","a"],"glosses":["PFX","catch","PST.3"]},{"pieces":["pel","i"],"glosses":["mouse","ACC"]},{"pieces":["virtuv","ē."],"glosses":["kitchen","LOC"]}]},{"lv":"Vai tu gribētu iet uz kino šovakar?","literal":"Q you would.want to.go to cinema tonight?","en":"Would you like to go to the cinema tonight?","words":[{"pieces":["Vai"],"glosses":["Q"]},{"pieces":["tu"],"glosses":["you.SG"]},{"pieces":["gribē","t","u"],"glosses":["want","COND",null]},{"pieces":["ie","t"],"glosses":["go","INF"]},{"pieces":["uz"],"glosses":["to"]},{"pieces":["kino"],"glosses":["cinema"]},{"pieces":["šovakar?"],"glosses":["tonight"]}]}];
@@ -274,11 +533,6 @@ function shuffle(arr){
   return a;
 }
 
-function randomSize(){
-  const r = Math.random();
-  return r < 0.2 ? 'sz-sm' : r < 0.8 ? 'sz-md' : 'sz-lg';
-}
-
 function pickDecoys(targetTiles, count){
   const targetTextSet = new Set(targetTiles.map(t => t.text));
   const seen = new Set();
@@ -311,6 +565,22 @@ function saveStats(){
 
 const AUDIO_DIR = 'data/voices/';
 const ttsAudioEl = new Audio();
+ttsAudioEl.preservesPitch = true;
+ttsAudioEl.mozPreservesPitch = true;
+ttsAudioEl.webkitPreservesPitch = true;
+
+const SPEED_KEY = 'lvMorphGameSpeed_v1';
+function loadSpeed(){
+  try {
+    const v = parseFloat(localStorage.getItem(SPEED_KEY));
+    if ([1, 0.75, 0.5].includes(v)) return v;
+  } catch (e) {}
+  return 1;
+}
+function saveSpeed(v){
+  try { localStorage.setItem(SPEED_KEY, String(v)); } catch (e) {}
+}
+let ttsSpeed = loadSpeed();
 
 function setTTSStatus(msg, isError){
   const el = document.getElementById('tts-status');
@@ -323,9 +593,27 @@ function audioPathFor(sentenceIndex){
   return AUDIO_DIR + String(sentenceIndex).padStart(3, '0') + '.mp3';
 }
 
+const FLAGGED_KEY = 'lvMorphGameFlaggedAudio_v1';
+function loadFlags(){
+  try {
+    const raw = localStorage.getItem(FLAGGED_KEY);
+    if (raw) return new Set(JSON.parse(raw));
+  } catch (e) {}
+  return new Set();
+}
+function saveFlags(){
+  try { localStorage.setItem(FLAGGED_KEY, JSON.stringify([...flaggedAudio])); } catch (e) {}
+}
+let flaggedAudio = loadFlags();
+
 async function speakSentence(sentenceIndex){
+  if (flaggedAudio.has(sentenceIndex)) {
+    setTTSStatus('Audio flagged as bad — not playing. Unflag it to hear it again.');
+    return;
+  }
   try {
     ttsAudioEl.src = audioPathFor(sentenceIndex);
+    ttsAudioEl.playbackRate = ttsSpeed;
     await ttsAudioEl.play();
     setTTSStatus('');
   } catch (err) {
@@ -352,8 +640,8 @@ function startRound(sentenceIndex){
   const decoyCount = Math.min(8, Math.max(3, Math.round(target.length * 0.6)));
   const decoyTexts = pickDecoys(target, decoyCount);
   const poolTiles = shuffle([
-    ...target.map(t => ({ id: uid(), text: t.text, size: randomSize() })),
-    ...decoyTexts.map(text => ({ id: uid(), text, size: randomSize() })),
+    ...target.map(t => ({ id: uid(), text: t.text })),
+    ...decoyTexts.map(text => ({ id: uid(), text })),
   ]);
   current = {
     sentenceIndex, sentence, target,
@@ -364,6 +652,7 @@ function startRound(sentenceIndex){
     revealed: false,
   };
   setTTSStatus('');
+  hideGlossDetail();
   render();
 }
 
@@ -468,7 +757,7 @@ function doCheck(){
     current.solved = true;
     stats.solved.add(current.sentenceIndex);
     stats.streak++;
-    speakSentence(current.sentenceIndex);
+    // speakSentence(current.sentenceIndex);
   } else {
     stats.streak = 0;
     document.getElementById('answer-zone').classList.remove('shake');
@@ -484,7 +773,7 @@ function doReveal(){
   current.revealed = true;
   stats.streak = 0;
   saveStats();
-  speakSentence(current.sentenceIndex);
+  // speakSentence(current.sentenceIndex);
   render();
 }
 
@@ -498,6 +787,11 @@ function doClear(){
 
 function doNext(){
   startRound(nextSentenceIndex());
+}
+
+function doTryAgain(){
+  if (!current.solved && !current.revealed) return;
+  startRound(current.sentenceIndex);
 }
 
 function renderInterlinear(container, sentence){
@@ -546,10 +840,89 @@ function renderInterlinear(container, sentence){
       glSpan.className = 'gloss-morpheme' + (linked ? ' ' + cls : ' unlinked');
       glSpan.textContent = linked ? gloss : '·';
       gl.appendChild(glSpan);
+
+      if (linked) {
+        lvSpan.addEventListener('click', () => showGlossDetail(piece, gloss, [lvSpan, glSpan]));
+        glSpan.addEventListener('click', () => showGlossDetail(piece, gloss, [lvSpan, glSpan]));
+      }
     });
 
     el.append(lv, gl);
     container.appendChild(el);
+  });
+}
+
+const GLOSS_DEFS = new Map();
+document.querySelectorAll('#glossary-panel .gloss-entry').forEach(entry => {
+  const tag = entry.querySelector('.gloss-tag').textContent.trim();
+  const name = entry.querySelector('.gloss-name').textContent.trim();
+  const def = entry.querySelector('.gloss-def').textContent.trim();
+  GLOSS_DEFS.set(tag, { name, def });
+});
+
+const ROOT_INFINITIVES = {"aiziet":"aiziet","aizmirs":"aizmirst","apmeklē":"apmeklēt","atpūs":"atpūsties","atvaino":"atvainot","audzē":"audzēt","beidz":"beigt","beig":"beigt","bij":"būt","brauc":"braukt","bēdinā":"bēdināt","bū":"būt","cel":"celt","cer":"cerēt","ceļ":"celties","ceļo":"ceļot","dar":"darīt","darī":"darīt","dev":"doties","dod":"dot","domā":"domāt","drīkst":"drīkstēt","dzer":"dzert","dzied":"dziedāt","dzim":"dzimt","dzirdē":"dzirdēt","dzīvo":"dzīvot","ej":"iet","es":"būt","fotografē":"fotografēt","garšo":"garšot","gatavo":"gatavot","grib":"gribēt","gribē":"gribēt","griez":"griezties","gulē":"gulēt","guļ":"gulēt","gāj":"iet","ie":"iet","iepazī":"iepazīties","iet":"iet","ir":"būt","izsalc":"izsalkt","kavē":"kavēties","klaus":"klausīties","klausī":"klausīties","kāp":"kāpt","lasī":"lasīt","lik":"likt","lī":"līt","maksā":"maksāt","mazgā":"mazgāt","meklē":"meklēt","mig":"aizmigt","mirs":"aizmirst","māc":"mācīties","mācī":"mācīties","nav":"būt","nes":"nest","nogur":"nogurt","nāk":"nākt","palīdz":"palīdzēt","palīdzē":"palīdzēt","patīk":"patikt","peld":"peldēties","peldē":"peldēties","pild":"pildīt","pirk":"pirkt","precē":"precēties","pūš":"atpūsties","rakstī":"rakstīt","raud":"raudāt","raudzī":"ieraudzīt","redzē":"redzēt","rezervē":"rezervēt","runā":"runāt","sak":"sacīt","sauc":"saukt","skat":"skatīties","skrien":"skriet","skrē":"skriet","slēpo":"slēpot","smaidī":"smaidīt","smē":"smieties","smēķē":"smēķēt","snieg":"snigt","solī":"solīt","spēlē":"spēlēt","spīd":"spīdēt","strādā":"strādāt","stāsti":"stāstīt","stāstī":"stāstīt","stāv":"stāvēt","sāp":"sāpēt","teik":"teikt","tik":"satikties","vada":"pavadīt","vajadzē":"vajadzēt","vajag":"vajadzēt","var":"varēt","varē":"varēt","ver":"aizvērt","vāk":"ievākties","vēl":"vēlēties","vēlē":"vēlēties","vēr":"atvērt","zaudē":"zaudēt","zvana":"piezvanīt","zvanī":"piezvanīt","zīmē":"zīmēt","ēd":"ēst","ķēr":"ķert","ņem":"ņemt","šķiet":"šķist"};
+
+function infinitiveFor(piece){
+  const key = stripPunct(piece).toLowerCase();
+  return ROOT_INFINITIVES[key] || null;
+}
+
+let selectedMorphemeSpans = [];
+
+function hideGlossDetail(){
+  selectedMorphemeSpans.forEach(el => el.classList.remove('selected'));
+  selectedMorphemeSpans = [];
+  const detail = document.getElementById('gloss-detail');
+  detail.style.display = 'none';
+  detail.innerHTML = '';
+}
+
+function showGlossDetail(piece, glossStr, spans){
+  selectedMorphemeSpans.forEach(el => el.classList.remove('selected'));
+  selectedMorphemeSpans = spans;
+  spans.forEach(el => el.classList.add('selected'));
+
+  const detail = document.getElementById('gloss-detail');
+  detail.innerHTML = '';
+  detail.style.display = 'block';
+
+  const pieceEl = document.createElement('div');
+  pieceEl.className = 'gloss-detail-piece';
+  pieceEl.textContent = piece;
+  detail.appendChild(pieceEl);
+
+  glossStr.split('.').forEach(part => {
+    const row = document.createElement('div');
+    row.className = 'gloss-detail-row';
+    const info = GLOSS_DEFS.get(part);
+    if (info) {
+      const head = document.createElement('div');
+      head.className = 'gloss-head';
+      const tagEl = document.createElement('span');
+      tagEl.className = 'gloss-tag';
+      tagEl.textContent = part;
+      const nameEl = document.createElement('span');
+      nameEl.className = 'gloss-name';
+      nameEl.textContent = info.name;
+      head.append(tagEl, nameEl);
+      const defEl = document.createElement('p');
+      defEl.className = 'gloss-def';
+      defEl.textContent = info.def;
+      row.append(head, defEl);
+    } else {
+      const lex = document.createElement('p');
+      lex.className = 'gloss-detail-lexical';
+      lex.textContent = part + ' (root)';
+      row.appendChild(lex);
+      const inf = infinitiveFor(piece);
+      if (inf) {
+        const infEl = document.createElement('p');
+        infEl.className = 'gloss-detail-infinitive';
+        infEl.textContent = 'infinitive: ' + inf;
+        row.appendChild(infEl);
+      }
+    }
+    detail.appendChild(row);
   });
 }
 
@@ -558,35 +931,36 @@ function render(){
   document.getElementById('stat-total').textContent = DATA.length;
   document.getElementById('stat-streak').textContent = stats.streak;
 
-  document.getElementById('q-idx').textContent = '#' + (current.sentenceIndex + 1);
   document.getElementById('q-en').textContent = current.sentence.en;
   document.getElementById('q-lit').textContent = current.sentence.literal;
 
   const answerZone = document.getElementById('answer-zone');
-  answerZone.innerHTML = '';
+  const answerTiles = document.getElementById('answer-tiles');
   const targetTexts = current.target.map(t => t.text);
-  if (current.answer.length === 0) {
-    answerZone.classList.remove('has-tiles');
-    const ph = document.createElement('span');
-    ph.className = 'placeholder';
-    ph.textContent = 'Click pieces below to build the sentence…';
-    answerZone.appendChild(ph);
-  } else {
-    answerZone.classList.add('has-tiles');
-    current.answer.forEach((tile, i) => {
-      const btn = document.createElement('button');
-      btn.className = 'tile sz-md';
-      btn.textContent = tile.text;
-      btn.dataset.id = tile.id;
-      if (current.checked && !current.solved) {
-        btn.classList.add(i < targetTexts.length && targetTexts[i] === tile.text ? 'ok' : 'bad');
-      }
-      if (current.solved) btn.classList.add('ok');
-      if (dragState && dragState.tileId === tile.id && dragState.moved) btn.classList.add('dragging');
-      btn.disabled = current.solved || current.revealed;
-      btn.addEventListener('pointerdown', (e) => startAnswerDrag(e, tile.id));
-      answerZone.appendChild(btn);
-    });
+
+  if (!current.solved && !current.revealed) {
+    answerTiles.innerHTML = '';
+    if (current.answer.length === 0) {
+      answerZone.classList.remove('has-tiles');
+      const ph = document.createElement('span');
+      ph.className = 'placeholder';
+      ph.textContent = 'Click pieces below to build the sentence…';
+      answerTiles.appendChild(ph);
+    } else {
+      answerZone.classList.add('has-tiles');
+      current.answer.forEach((tile, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'tile';
+        btn.textContent = tile.text;
+        btn.dataset.id = tile.id;
+        if (current.checked) {
+          btn.classList.add(i < targetTexts.length && targetTexts[i] === tile.text ? 'ok' : 'bad');
+        }
+        if (dragState && dragState.tileId === tile.id && dragState.moved) btn.classList.add('dragging');
+        btn.addEventListener('pointerdown', (e) => startAnswerDrag(e, tile.id));
+        answerTiles.appendChild(btn);
+      });
+    }
   }
 
   const feedback = document.getElementById('feedback-line');
@@ -610,6 +984,7 @@ function render(){
   document.getElementById('btn-clear').disabled = current.answer.length === 0 || current.solved || current.revealed;
   document.getElementById('btn-check').disabled = current.solved || current.revealed;
   document.getElementById('btn-reveal').disabled = current.solved || current.revealed;
+  document.getElementById('btn-try-again').disabled = !(current.solved || current.revealed);
   document.getElementById('btn-next').disabled = !(current.solved || current.revealed);
 
   const poolSection = document.getElementById('pool-section');
@@ -617,6 +992,8 @@ function render(){
   const pool = document.getElementById('pool');
 
   if (current.solved || current.revealed) {
+    answerZone.classList.add('has-tiles');
+    answerTiles.style.display = 'none';
     poolSection.style.display = 'none';
     revealPanel.style.display = 'block';
     const heading = document.getElementById('reveal-heading');
@@ -624,17 +1001,20 @@ function render(){
       heading.textContent = '✓ Correct — ' + current.sentence.lv;
       heading.className = 'reveal-heading good';
     } else {
-      heading.textContent = 'Answer — ' + current.sentence.lv;
+      heading.textContent = current.sentence.lv;
       heading.className = 'reveal-heading neutral';
     }
+    hideGlossDetail();
     renderInterlinear(document.getElementById('reveal-interlinear'), current.sentence);
+    // refreshFlagButton();
   } else {
+    answerTiles.style.display = '';
     poolSection.style.display = 'block';
     revealPanel.style.display = 'none';
     pool.innerHTML = '';
     current.pool.forEach(tile => {
       const btn = document.createElement('button');
-      btn.className = 'tile ' + tile.size;
+      btn.className = 'tile';
       btn.textContent = tile.text;
       btn.addEventListener('click', () => clickPoolTile(tile.id));
       pool.appendChild(btn);
@@ -645,6 +1025,7 @@ function render(){
 document.getElementById('btn-check').addEventListener('click', doCheck);
 document.getElementById('btn-clear').addEventListener('click', doClear);
 document.getElementById('btn-reveal').addEventListener('click', doReveal);
+document.getElementById('btn-try-again').addEventListener('click', doTryAgain);
 document.getElementById('btn-next').addEventListener('click', doNext);
 document.getElementById('reset-stats').addEventListener('click', () => {
   stats = { solved: new Set(), streak: 0 };
@@ -652,8 +1033,124 @@ document.getElementById('reset-stats').addEventListener('click', () => {
   render();
 });
 
+/*
 document.getElementById('btn-play-audio').addEventListener('click', () => {
   speakSentence(current.sentenceIndex);
+});
+
+function refreshFlagButton(){
+  const btn = document.getElementById('btn-flag-audio');
+  const flagged = flaggedAudio.has(current.sentenceIndex);
+  btn.textContent = flagged ? '✅ Unflag audio' : '🚫 Flag audio';
+  btn.classList.toggle('flagged', flagged);
+}
+
+document.getElementById('btn-flag-audio').addEventListener('click', () => {
+  if (flaggedAudio.has(current.sentenceIndex)) {
+    flaggedAudio.delete(current.sentenceIndex);
+  } else {
+    flaggedAudio.add(current.sentenceIndex);
+    ttsAudioEl.pause();
+  }
+  saveFlags();
+  refreshFlagButton();
+  setTTSStatus('');
+  renderFlaggedList();
+});
+*/
+
+const flaggedPanel = document.getElementById('flagged-panel');
+const toggleFlaggedBtn = document.getElementById('toggle-flagged');
+const flaggedListEl = document.getElementById('flagged-list');
+
+function unflagIndex(i){
+  flaggedAudio.delete(i);
+  saveFlags();
+  // if (current && current.sentenceIndex === i) refreshFlagButton();
+  renderFlaggedList();
+}
+
+function renderFlaggedList(){
+  flaggedListEl.innerHTML = '';
+  const indices = [...flaggedAudio].sort((a, b) => a - b);
+  if (indices.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'glossary-empty';
+    empty.textContent = 'Nothing flagged yet.';
+    flaggedListEl.appendChild(empty);
+    return;
+  }
+  indices.forEach(i => {
+    const row = document.createElement('div');
+    row.className = 'flagged-item';
+    const text = document.createElement('div');
+    text.className = 'flagged-text';
+    const idxTag = document.createElement('b');
+    idxTag.textContent = '#' + i + ' ';
+    text.appendChild(idxTag);
+    text.appendChild(document.createTextNode(DATA[i] ? DATA[i].lv : '(unknown)'));
+    const btn = document.createElement('button');
+    btn.textContent = 'Unflag';
+    btn.addEventListener('click', () => unflagIndex(i));
+    row.append(text, btn);
+    flaggedListEl.appendChild(row);
+  });
+}
+
+toggleFlaggedBtn.addEventListener('click', () => {
+  const open = flaggedPanel.style.display !== 'none';
+  flaggedPanel.style.display = open ? 'none' : 'block';
+  toggleFlaggedBtn.textContent = open ? 'flagged audio' : 'hide flagged audio';
+  if (!open) renderFlaggedList();
+});
+
+const speedButtons = [...document.querySelectorAll('.speed-btn')];
+function refreshSpeedButtons(){
+  speedButtons.forEach(btn => {
+    btn.classList.toggle('active', parseFloat(btn.dataset.speed) === ttsSpeed);
+  });
+}
+speedButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    ttsSpeed = parseFloat(btn.dataset.speed);
+    saveSpeed(ttsSpeed);
+    refreshSpeedButtons();
+    ttsAudioEl.playbackRate = ttsSpeed;
+  });
+});
+refreshSpeedButtons();
+
+const glossaryPanel = document.getElementById('glossary-panel');
+const toggleGlossaryBtn = document.getElementById('toggle-glossary');
+const glossarySearch = document.getElementById('glossary-search');
+const glossaryEntries = [...glossaryPanel.querySelectorAll('.gloss-entry')];
+
+toggleGlossaryBtn.addEventListener('click', () => {
+  const open = glossaryPanel.style.display !== 'none';
+  glossaryPanel.style.display = open ? 'none' : 'block';
+  toggleGlossaryBtn.textContent = open ? 'gloss glossary' : 'hide glossary';
+  if (!open) glossarySearch.focus();
+});
+
+glossarySearch.addEventListener('input', () => {
+  const q = glossarySearch.value.trim().toLowerCase();
+  let shown = 0;
+  glossaryEntries.forEach(entry => {
+    const match = !q || entry.textContent.toLowerCase().includes(q);
+    entry.classList.toggle('hidden', !match);
+    if (match) shown++;
+  });
+  let empty = glossaryPanel.querySelector('.glossary-empty');
+  if (shown === 0) {
+    if (!empty) {
+      empty = document.createElement('p');
+      empty.className = 'glossary-empty';
+      empty.textContent = 'No matching gloss code.';
+      glossaryPanel.appendChild(empty);
+    }
+  } else if (empty) {
+    empty.remove();
+  }
 });
 
 startRound(nextSentenceIndex());
