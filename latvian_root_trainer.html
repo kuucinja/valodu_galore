@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latvian Root Trainer</title>
+<style>
+  :root{
+    --bg:#f6f5f2;
+    --card:#ffffff;
+    --ink:#20211f;
+    --muted:#6b6d68;
+    --accent:#c2703d;
+    --accent-ink:#ffffff;
+    --good:#2f9e5b;
+    --good-bg:#e7f7ee;
+    --bad:#d64545;
+    --bad-bg:#fdecec;
+    --border:#e3e1db;
+    --chip:#efece4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1c1c1e;
+      --card:#28282b;
+      --ink:#f0efec;
+      --muted:#9a9a96;
+      --accent:#e2984f;
+      --accent-ink:#1c1c1e;
+      --good:#54c47f;
+      --good-bg:#123a24;
+      --bad:#e8706a;
+      --bad-bg:#3a1615;
+      --border:#3a3a3d;
+      --chip:#333335;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 64px;
+  }
+  .wrap{width:100%;max-width:720px;}
+  h1{font-size:1.5rem;margin:0 0 4px;}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:0.95rem;}
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:16px;
+  }
+
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  label{font-size:0.85rem;color:var(--muted);display:block;margin-bottom:6px;}
+
+  select, button, input[type="text"]{
+    font-family:inherit;
+    font-size:0.95rem;
+    border-radius:8px;
+    border:1px solid var(--border);
+    padding:9px 12px;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  select{flex:1;min-width:180px;}
+
+  .segmented{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .segmented button{
+    border:none;border-radius:0;background:var(--card);
+    padding:9px 14px;cursor:pointer;color:var(--ink);
+  }
+  .segmented button + button{border-left:1px solid var(--border);}
+  .segmented button.active{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+
+  button.primary{
+    background:var(--accent);color:var(--accent-ink);border:none;
+    font-weight:600;cursor:pointer;padding:10px 16px;
+  }
+  button.ghost{background:transparent;cursor:pointer;}
+  button:disabled{opacity:0.5;cursor:default;}
+
+  .quiz-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .progress{color:var(--muted);font-size:0.85rem;}
+  .score{color:var(--muted);font-size:0.85rem;}
+
+  .prompt{
+    text-align:center;
+    padding:28px 12px 22px;
+  }
+  .prompt .word{font-size:2rem;font-weight:700;}
+  .prompt .word .root{color:var(--accent);}
+  .prompt .meta{color:var(--muted);font-size:0.85rem;margin-top:6px;}
+  .chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:0.78rem;margin:0 3px;}
+
+  .choices{display:grid;gap:10px;grid-template-columns:1fr;}
+  .choice-btn{
+    text-align:left;padding:12px 14px;cursor:pointer;font-size:0.95rem;
+    background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--ink);
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);}
+  .choice-btn.correct{background:var(--good-bg);border-color:var(--good);color:var(--good);font-weight:600;}
+  .choice-btn.incorrect{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);font-weight:600;}
+
+  .hard-input{display:flex;gap:10px;}
+  .hard-input input{flex:1;}
+
+  .feedback{
+    margin-top:14px;padding:10px 14px;border-radius:10px;font-size:0.9rem;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.good{background:var(--good-bg);color:var(--good);}
+  .feedback.bad{background:var(--bad-bg);color:var(--bad);}
+
+  .actions{display:flex;justify-content:flex-end;margin-top:16px;gap:10px;}
+
+  table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);}
+  th{color:var(--muted);font-weight:600;}
+  td .root{color:var(--accent);font-weight:700;}
+
+  .empty{color:var(--muted);text-align:center;padding:40px 12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Latvian Root Trainer</h1>
+  <p class="sub">Pick a Latvian root, drill every word built from it, and connect root + affix to meaning.</p>
+
+  <div class="panel">
+    <div class="row" style="margin-bottom:14px;">
+      <div style="flex:1;min-width:180px;">
+        <label for="rootSelect">Root family</label>
+        <select id="rootSelect"></select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="ghost" id="randomRootBtn" title="Pick a random root">🎲 Random</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <label>Difficulty</label>
+        <div class="segmented" id="difficultySeg">
+          <button data-mode="easy" class="active">Easy · LV→EN</button>
+          <button data-mode="medium">Medium · LV→LV</button>
+          <button data-mode="hard">Hard · Type LV word</button>
+        </div>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="primary" id="startBtn">Start round</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="quizPanel" style="display:none;">
+    <div class="quiz-head">
+      <span class="progress" id="progress"></span>
+      <span class="score" id="score"></span>
+    </div>
+
+    <div class="prompt">
+      <div class="word" id="promptWord"></div>
+      <div class="meta" id="promptMeta"></div>
+    </div>
+
+    <div id="answerArea"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="ghost" id="skipBtn">Skip</button>
+      <button class="primary" id="nextBtn" style="display:none;">Next →</button>
+    </div>
+  </div>
+
+  <div class="panel" id="summaryPanel" style="display:none;">
+    <h2 id="summaryTitle" style="margin-top:0;"></h2>
+    <table>
+      <thead><tr><th>Word</th><th>Part of speech</th><th>Affix</th><th>English</th><th>Meaning (LV)</th></tr></thead>
+      <tbody id="summaryTable"></tbody>
+    </table>
+    <div class="actions">
+      <button class="ghost" id="newRootBtn">New root</button>
+      <button class="primary" id="retryBtn">Try again</button>
+    </div>
+  </div>
+
+  <div class="empty" id="emptyState">Choose a root above and press <strong>Start round</strong>.</div>
+
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:1.05rem;">📝 Notes</h2>
+      <span class="progress" id="notesStatus"></span>
+    </div>
+    <p class="sub" style="margin:0 0 10px;">Jot down anything worth revisiting — words that trip you up, patterns you notice. Save to a file and we can go through it together in chat.</p>
+    <textarea id="notesArea" rows="8" style="width:100%;resize:vertical;font-family:inherit;font-size:0.9rem;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);"></textarea>
+    <div class="row" style="margin-top:10px;justify-content:space-between;">
+      <button class="ghost" id="insertWordBtn" title="Insert the word currently on screen">+ current word</button>
+      <div class="row" style="gap:8px;">
+        <button class="ghost" id="loadNotesBtn">Open notes file…</button>
+        <button class="primary" id="saveNotesBtn">Save notes to file</button>
+      </div>
+    </div>
+    <input type="file" id="notesFileInput" accept=".md,.txt" style="display:none;">
+  </div>
+</div>
+
+<script>
+const DATA = [
+  { root:"nam-", theme:"house", words:[
+    {word:"nams", pos:"noun", affix:"(base)", en:"house", def:"ēka, kurā dzīvo cilvēki"},
+    {word:"namiņš", pos:"noun (dim)", affix:"-iņš", en:"little house", def:"mazs nams (mīļi)"},
+    {word:"namdaris", pos:"noun", affix:"-daris", en:"builder / carpenter", def:"cilvēks, kas būvē namus"}
+  ]},
+  { root:"lab-", theme:"good", words:[
+    {word:"labs", pos:"adj", affix:"(base)", en:"good", def:"tāds, kas ir pareizs vai patīkams"},
+    {word:"labums", pos:"noun", affix:"-ums", en:"benefit / goodness", def:"kaut kas pozitīvs vai noderīgs"},
+    {word:"labi", pos:"adv", affix:"-i", en:"well", def:"pareizā, apmierinošā veidā"},
+    {word:"uzlabot", pos:"verb", affix:"uz-…-ot", en:"to improve", def:"padarīt kaut ko labāku"},
+    {word:"uzlabojums", pos:"noun", affix:"uz-…-ojums", en:"improvement", def:"izmaiņa, kas padara kaut ko labāku"},
+    {word:"labot", pos:"verb", affix:"-ot", en:"to fix / correct", def:"padarīt kaut ko atkal pareizu"},
+    {word:"labvēlīgs", pos:"adj", affix:"-vēlīgs", en:"favorable / benevolent", def:"tāds, kas vēlas kādam labu"},
+    {word:"labklājība", pos:"noun", affix:"-klājība", en:"welfare", def:"stāvoklis, kad cilvēkiem klājas labi"},
+    {word:"labdien", pos:"interjection", affix:"lab- + dien-", en:"good day! (greeting)", def:"sasveicināšanās vārds dienas laikā"}
+  ]},
+  { root:"mīl-", theme:"love", words:[
+    {word:"mīlēt", pos:"verb", affix:"(base)", en:"to love", def:"just dziļu pieķeršanos kādam"},
+    {word:"mīlestība", pos:"noun", affix:"-estība", en:"love", def:"spēcīga pieķeršanās sajūta"},
+    {word:"mīļš", pos:"adj", affix:"-ļš", en:"dear / sweet", def:"tāds, kas izraisa siltas jūtas"},
+    {word:"iemīlēties", pos:"verb", affix:"ie-…-ties", en:"to fall in love", def:"sākt kādu mīlēt romantiski"},
+    {word:"mīla", pos:"noun", affix:"(bare root, poet.)", en:"love", def:"dziļa pieķeršanās sajūta (poētiski)"},
+    {word:"mīlīgs", pos:"adj", affix:"-īgs", en:"lovely / sweet", def:"tāds, kas izraisa maigas jūtas"},
+    {word:"mīlulis", pos:"noun", affix:"-ulis", en:"darling / sweetheart", def:"kāds, ko ļoti mīl un lolo"},
+    {word:"viesmīlība", pos:"noun", affix:"viesu- + -mīl- + -ība", en:"hospitality", def:"laipna, viesim draudzīga uzņemšana"}
+  ]},
+  { root:"draug-/draudz-", theme:"friend", words:[
+    {word:"draugs", pos:"noun", affix:"(base)", en:"friend", def:"cilvēks, ar kuru tevi vieno labas attiecības"},
+    {word:"draudzība", pos:"noun", affix:"-zība", en:"friendship", def:"tuvas, labas attiecības starp cilvēkiem"},
+    {word:"draudzīgs", pos:"adj", affix:"-īgs", en:"friendly", def:"tāds, kas izturas laipni un atsaucīgi"},
+    {word:"draudzene", pos:"noun", affix:"-ene", en:"(female) friend", def:"sieviete, kas ir kāda draugs"},
+    {word:"draudze", pos:"noun", affix:"-e", en:"congregation", def:"kopiena, kas kopā apmeklē dievkalpojumus"}
+  ]},
+  { root:"gudr-", theme:"smart / wisdom", words:[
+    {word:"gudrs", pos:"adj", affix:"(base)", en:"smart / clever", def:"tāds, kas ātri un labi saprot lietas"},
+    {word:"gudrība", pos:"noun", affix:"-ība", en:"wisdom", def:"spēja pareizi spriest un saprast"},
+    {word:"izgudrot", pos:"verb", affix:"iz-…-ot", en:"to invent", def:"radīt kaut ko jaunu, ko iepriekš nebija"},
+    {word:"izgudrotājs", pos:"noun", affix:"iz-…-otājs", en:"inventor", def:"cilvēks, kas izgudro jaunas lietas"}
+  ]},
+  { root:"rakst-", theme:"write", words:[
+    {word:"rakstīt", pos:"verb", affix:"(base)", en:"to write", def:"veidot tekstu ar burtiem"},
+    {word:"raksts", pos:"noun", affix:"(bare root)", en:"article", def:"teksts, kas publicēts avīzē vai žurnālā"},
+    {word:"rakstnieks", pos:"noun", affix:"-nieks", en:"writer", def:"cilvēks, kas raksta grāmatas"},
+    {word:"pārrakstīt", pos:"verb", affix:"pār-…-īt", en:"to rewrite", def:"uzrakstīt kaut ko no jauna"},
+    {word:"rakstiski", pos:"adv", affix:"-iski", en:"in writing", def:"rakstītā, nevis mutiskā veidā"},
+    {word:"saraksts", pos:"noun", affix:"sa-…-s", en:"list", def:"vairāku vienumu uzskaitījums"},
+    {word:"ieraksts", pos:"noun", affix:"ie-…-s", en:"recording / entry", def:"ierakstīta informācija, piemēram, skaņa vai teksts"},
+    {word:"paraksts", pos:"noun", affix:"pa-…-s", en:"signature", def:"pašrocīgi uzrakstīts vārds zem dokumenta"},
+    {word:"parakstīt", pos:"verb", affix:"pa-…-īt", en:"to sign", def:"likt savu parakstu uz dokumenta"},
+    {word:"laikraksts", pos:"noun", affix:"laik- + -raksts", en:"newspaper", def:"periodisks izdevums ar aktuālām ziņām"},
+    {word:"raksturs", pos:"noun", affix:"-ur-s", en:"character / personality", def:"cilvēka iekšējo īpašību kopums"}
+  ]},
+  { root:"spēl-", theme:"play / game", words:[
+    {word:"spēlēt", pos:"verb", affix:"(base)", en:"to play", def:"nodarboties ar spēli vai izklaidi"},
+    {word:"spēle", pos:"noun", affix:"(bare root)", en:"game", def:"nodarbe pēc noteikumiem izklaidei"},
+    {word:"spēlētājs", pos:"noun", affix:"-ētājs", en:"player", def:"cilvēks, kas piedalās spēlē"},
+    {word:"izspēlēt", pos:"verb", affix:"iz-…-ēt", en:"to play out", def:"novadīt spēli līdz galam"},
+    {word:"spēlēties", pos:"verb", affix:"-ēties", en:"to play around", def:"spēlēt bez nopietna mērķa, izklaidēties"},
+    {word:"nospēlēt", pos:"verb", affix:"no-…-ēt", en:"to play through / perform", def:"nospēlēt kādu skaņdarbu vai spēli līdz galam"},
+    {word:"azartspēle", pos:"noun", affix:"azart- + -spēle", en:"gambling", def:"spēle uz naudu, kurā svarīga loma ir veiksmei"}
+  ]},
+  { root:"darb-", theme:"work", words:[
+    {word:"darbs", pos:"noun", affix:"(base)", en:"work / job", def:"nodarbošanās vai uzdevums, kas prasa piepūli"},
+    {word:"darboties", pos:"verb", affix:"-oties", en:"to operate / be active", def:"būt aktīvam, veikt kādu darbību"},
+    {word:"darbinieks", pos:"noun", affix:"-inieks", en:"worker", def:"cilvēks, kas strādā kādā vietā"},
+    {word:"darbīgs", pos:"adj", affix:"-īgs", en:"hardworking", def:"tāds, kas daudz un enerģiski strādā"},
+    {word:"bezdarbs", pos:"noun", affix:"bez-…", en:"unemployment", def:"stāvoklis, kad cilvēkam nav darba"},
+    {word:"darbība", pos:"noun", affix:"-ība", en:"activity / action", def:"process, kurā kaut kas notiek vai tiek darīts"},
+    {word:"sadarbība", pos:"noun", affix:"sa-…-ība", en:"cooperation", def:"kopīgs darbs vairāku pušu starpā"},
+    {word:"nodarboties", pos:"verb", affix:"no-…-oties", en:"to be engaged in / do (as a hobby)", def:"regulāri veikt kādu nodarbi"},
+    {word:"darbnīca", pos:"noun", affix:"-nīca", en:"workshop", def:"telpa, kurā strādā ar rokām vai instrumentiem"},
+    {word:"bezdarbnieks", pos:"noun", affix:"bez-…-nieks", en:"unemployed person", def:"cilvēks, kam nav darba"}
+  ]},
+  { root:"jaun-", theme:"young / new", words:[
+    {word:"jauns", pos:"adj", affix:"(base)", en:"young / new", def:"tāds, kas nesen radies vai maz dzīvojis"},
+    {word:"jaunība", pos:"noun", affix:"-ība", en:"youth", def:"dzīves posms, kad cilvēks ir jauns"},
+    {word:"jaunietis", pos:"noun", affix:"-ietis", en:"young person / teenager", def:"cilvēks, kas ir jauns"},
+    {word:"atjaunot", pos:"verb", affix:"at-…-ot", en:"to renew", def:"padarīt kaut ko atkal jaunu"},
+    {word:"jauniņš", pos:"adj (dim)", affix:"-iņš", en:"youngish", def:"gana jauns (mīļi)"},
+    {word:"jaunatne", pos:"noun (collective)", affix:"-atne", en:"youth / young generation", def:"jaunieši kā sabiedrības daļa"},
+    {word:"jaunums", pos:"noun", affix:"-ums", en:"novelty", def:"kaut kas jauns, nesen radies"},
+    {word:"atjaunošana", pos:"noun", affix:"at-…-ošana", en:"renewal / restoration", def:"process, kurā kaut ko padara atkal jaunu"},
+    {word:"jauneklis", pos:"noun", affix:"-eklis", en:"young man", def:"jauns vīrietis (literārā valodā)"}
+  ]},
+  { root:"vec-", theme:"old", words:[
+    {word:"vecs", pos:"adj", affix:"(base)", en:"old", def:"tāds, kas dzīvojis vai pastāvējis ilgu laiku"},
+    {word:"vecums", pos:"noun", affix:"-ums", en:"age / old age", def:"gadu skaits, cik ilgi kāds dzīvojis"},
+    {word:"novecot", pos:"verb", affix:"no-…-ot", en:"to age", def:"kļūt vecāks"},
+    {word:"vectēvs", pos:"noun", affix:"vec- + tēvs", en:"grandfather", def:"tēva vai mātes tēvs"},
+    {word:"vecāks", pos:"noun", affix:"-āks (comparative)", en:"parent", def:"tēvs vai māte (burtiski „vecākais“)"},
+    {word:"vecmāmiņa", pos:"noun", affix:"vec- + māmiņa", en:"grandmother", def:"tēva vai mātes māte"},
+    {word:"vecmodīgs", pos:"adj", affix:"-modīgs", en:"old-fashioned", def:"tāds, kas atbilst senākai modei vai paražām"}
+  ]},
+  { root:"gaism-/gaiš-", theme:"light", words:[
+    {word:"gaisma", pos:"noun", affix:"(base)", en:"light", def:"tas, kas ļauj redzēt; gaismas starojums"},
+    {word:"gaišs", pos:"adj", affix:"-šs", en:"bright / light", def:"pilns gaismas, nav tumšs"},
+    {word:"apgaismot", pos:"verb", affix:"ap-…-ot", en:"to illuminate", def:"padarīt kaut ko gaišu ar gaismu"},
+    {word:"apgaismojums", pos:"noun", affix:"ap-…-ojums", en:"lighting / illumination", def:"gaisma, kas apgaismo kādu vietu"},
+    {word:"izgaismot", pos:"verb", affix:"iz-…-ot", en:"to light up", def:"padarīt kaut ko gaišu, apspīdēt"},
+    {word:"gaišums", pos:"noun", affix:"-ums", en:"brightness", def:"īpašība būt gaišam"},
+    {word:"gaismiņa", pos:"noun (dim)", affix:"-iņa", en:"little light", def:"maza gaisma (mīļi)"}
+  ]},
+  { root:"ūden-", theme:"water", words:[
+    {word:"ūdens", pos:"noun", affix:"(base)", en:"water", def:"caurspīdīgs šķidrums bez krāsas un smaržas"},
+    {word:"ūdenskritums", pos:"noun", affix:"ūdens- + -kritums", en:"waterfall", def:"ūdens straume, kas krīt no augstuma"},
+    {word:"zemūdene", pos:"noun", affix:"zem-…-ene", en:"submarine", def:"kuģis, kas var pārvietoties zem ūdens"},
+    {word:"ūdenstilpe", pos:"noun", affix:"ūdens- + -tilpe", en:"body of water", def:"ezers, upe vai cita vieta ar ūdeni"},
+    {word:"saldūdens", pos:"noun / adj", affix:"sald- + -ūdens", en:"freshwater", def:"ūdens, kas nav sāļš (upēs, ezeros)"},
+    {word:"ūdensvads", pos:"noun", affix:"ūdens- + -vads", en:"water pipe / plumbing", def:"caurule vai sistēma ūdens pievadīšanai"}
+  ]},
+  { root:"skaist-", theme:"beauty", words:[
+    {word:"skaists", pos:"adj", affix:"(base)", en:"beautiful", def:"tāds, kas patīkams acīm, izskatās labi"},
+    {word:"skaistums", pos:"noun", affix:"-ums", en:"beauty", def:"īpašība būt skaistam"},
+    {word:"skaistule", pos:"noun", affix:"-ule", en:"a beauty (beautiful woman)", def:"sieviete, kas ir ļoti skaista"},
+    {word:"skaisti", pos:"adv", affix:"-i", en:"beautifully", def:"skaistā veidā"},
+    {word:"skaistumkopšana", pos:"noun", affix:"skaistum- + -kopšana", en:"beauty care", def:"ķermeņa un ādas kopšana, lai izskatītos labāk"}
+  ]},
+  { root:"run-", theme:"speak", words:[
+    {word:"runāt", pos:"verb", affix:"(base)", en:"to speak", def:"izteikt vārdus, sarunāties"},
+    {word:"runa", pos:"noun", affix:"(bare root)", en:"speech", def:"publiski teikts teksts"},
+    {word:"sarunāties", pos:"verb", affix:"sa-…-āties", en:"to converse", def:"runāt savā starpā ar kādu"},
+    {word:"runīgs", pos:"adj", affix:"-īgs", en:"talkative", def:"tāds, kas daudz runā"},
+    {word:"pārrunas", pos:"noun (pl)", affix:"pār-…-as", en:"negotiations / talks", def:"sarunas par kādu jautājumu"},
+    {word:"saruna", pos:"noun", affix:"sa-…-a", en:"conversation", def:"vārdu apmaiņa starp diviem vai vairākiem cilvēkiem"},
+    {word:"runātājs", pos:"noun", affix:"-ātājs", en:"speaker", def:"cilvēks, kas runā, piemēram, publiski"},
+    {word:"sarunvaloda", pos:"noun", affix:"sarun- + -valoda", en:"colloquial speech", def:"ikdienišķa, neformāla runas valoda"}
+  ]},
+  { root:"māc-", theme:"teach / learn", words:[
+    {word:"mācīt", pos:"verb", affix:"-ī-t", en:"to teach", def:"nodot zināšanas citiem"},
+    {word:"mācīties", pos:"verb", affix:"-ī-ties", en:"to learn / to study", def:"iegūt jaunas zināšanas"},
+    {word:"mācība", pos:"noun", affix:"-ība", en:"lesson / teaching", def:"zināšanu kopums, ko māca"},
+    {word:"mācītājs", pos:"noun", affix:"-ītājs", en:"pastor / priest", def:"garīdznieks, kas vada dievkalpojumus (burtiski „skolotājs“)"},
+    {word:"mācēt", pos:"verb", affix:"-ēt", en:"to know how to / be able to", def:"prast kaut ko izdarīt"},
+    {word:"iemācīties", pos:"verb", affix:"ie-…-ties", en:"to learn / master", def:"apgūt jaunu prasmi vai zināšanu"},
+    {word:"apmācība", pos:"noun", affix:"ap-…-ība", en:"training", def:"process, kurā kādu māca prasmes"},
+    {word:"mācīšanās", pos:"noun", affix:"-īšanās", en:"the process of learning", def:"jaunu zināšanu vai prasmju apguve"}
+  ]},
+  { root:"dzīv-", theme:"life / live", words:[
+    {word:"dzīvot", pos:"verb", affix:"(base)", en:"to live", def:"pastāvēt, būt dzīvam"},
+    {word:"dzīve", pos:"noun", affix:"(bare root)", en:"life", def:"dzīva radījuma pastāvēšana"},
+    {word:"dzīvs", pos:"adj", affix:"-s", en:"alive", def:"tāds, kas nav miris"},
+    {word:"dzīvnieks", pos:"noun", affix:"-nieks", en:"animal", def:"dzīva radība, kas nav cilvēks"},
+    {word:"iedzīvotājs", pos:"noun", affix:"ie-…-tājs", en:"resident / inhabitant", def:"cilvēks, kas dzīvo kādā vietā"},
+    {word:"dzīvoklis", pos:"noun", affix:"-oklis", en:"apartment", def:"dzīvojamā telpu kopa daudzdzīvokļu namā"},
+    {word:"dzīvība", pos:"noun", affix:"-ība", en:"life (biological)", def:"dzīvu būtni raksturojošais pastāvēšanas veids"},
+    {word:"piedzīvot", pos:"verb", affix:"pie-…-ot", en:"to experience", def:"pašam pārdzīvot kādu notikumu"},
+    {word:"piedzīvojums", pos:"noun", affix:"pie-…-ojums", en:"adventure", def:"aizraujošs, neparasts notikums, ko kāds piedzīvo"},
+    {word:"izdzīvot", pos:"verb", affix:"iz-…-ot", en:"to survive", def:"palikt dzīvam bīstamā situācijā"}
+  ]},
+  { root:"redz-", theme:"see", words:[
+    {word:"redzēt", pos:"verb", affix:"(base)", en:"to see", def:"uztvert ar acīm"},
+    {word:"redze", pos:"noun", affix:"(bare root)", en:"eyesight / vision", def:"spēja redzēt"},
+    {word:"neredzīgs", pos:"adj", affix:"ne-…-īgs", en:"blind", def:"tāds, kas nevar redzēt"},
+    {word:"paredzēt", pos:"verb", affix:"pa-…-ēt", en:"to foresee / anticipate", def:"iepriekš zināt vai plānot, kas notiks"},
+    {word:"pieredze", pos:"noun", affix:"pie-…-e", en:"experience", def:"zināšanas un prasmes, kas iegūtas dzīvē"},
+    {word:"acīmredzot", pos:"adv", affix:"acīm- + -redz- + -ot", en:"evidently / apparently", def:"spriežot pēc tā, kas redzams"}
+  ]},
+  { root:"dzird-", theme:"hear", words:[
+    {word:"dzirdēt", pos:"verb", affix:"(base)", en:"to hear", def:"uztvert skaņu ar ausīm"},
+    {word:"dzirde", pos:"noun", affix:"(bare root)", en:"hearing", def:"spēja dzirdēt"},
+    {word:"nedzirdīgs", pos:"adj", affix:"ne-…-īgs", en:"deaf", def:"tāds, kas nevar dzirdēt"}
+  ]},
+  { root:"ziņ-/zin-", theme:"know / news", words:[
+    {word:"zināt", pos:"verb", affix:"(base)", en:"to know", def:"turēt informāciju prātā"},
+    {word:"ziņa", pos:"noun", affix:"(bare root)", en:"news / piece of information", def:"informācija par kādu notikumu"},
+    {word:"paziņot", pos:"verb", affix:"pa-…-ot", en:"to announce", def:"darīt kaut ko zināmu citiem"},
+    {word:"zinātne", pos:"noun", affix:"-ātne", en:"science", def:"sistemātiska zināšanu iegūšana"},
+    {word:"zināšana", pos:"noun", affix:"-āšana", en:"knowledge", def:"informācija, ko kāds zina"},
+    {word:"uzzināt", pos:"verb", affix:"uz-…-āt", en:"to find out", def:"iegūt jaunu informāciju"},
+    {word:"zinātnieks", pos:"noun", affix:"-ātnieks", en:"scientist", def:"cilvēks, kas nodarbojas ar zinātni"},
+    {word:"ziņojums", pos:"noun", affix:"-ojums", en:"report", def:"rakstisks vai mutisks paziņojums par kādu tēmu"},
+    {word:"apziņa", pos:"noun", affix:"ap-…-a", en:"consciousness / awareness", def:"spēja apzināties sevi un apkārtni"},
+    {word:"sazināties", pos:"verb", affix:"sa-…-āties", en:"to communicate", def:"apmainīties ar informāciju ar kādu"}
+  ]},
+  { root:"pilsēt-", theme:"city", words:[
+    {word:"pilsēta", pos:"noun", affix:"(base)", en:"city", def:"liela apdzīvota vieta"},
+    {word:"pilsētnieks", pos:"noun", affix:"-nieks", en:"city-dweller", def:"cilvēks, kas dzīvo pilsētā"},
+    {word:"priekšpilsēta", pos:"noun", affix:"priekš-", en:"suburb", def:"rajons pilsētas nomalē"},
+    {word:"galvaspilsēta", pos:"noun", affix:"galvas- + -pilsēta", en:"capital city", def:"valsts galvenā pilsēta"},
+    {word:"vecpilsēta", pos:"noun", affix:"vec- + -pilsēta", en:"old town", def:"pilsētas vēsturiskā, senā daļa"}
+  ]},
+  { root:"zem-", theme:"earth / land", words:[
+    {word:"zeme", pos:"noun", affix:"(base)", en:"earth / land", def:"planēta vai augsne, uz kuras dzīvojam"},
+    {word:"zemnieks", pos:"noun", affix:"-nieks", en:"farmer", def:"cilvēks, kas strādā uz zemes"},
+    {word:"zemeslode", pos:"noun", affix:"zeme- + -lode", en:"globe (Earth)", def:"planēta Zeme kā lode"},
+    {word:"zems", pos:"adj", affix:"-s", en:"low", def:"tāds, kas atrodas tuvu zemei, nav augsts"},
+    {word:"zemkopība", pos:"noun", affix:"zem- + -kopība", en:"agriculture", def:"zemes apstrādāšana, lai audzētu augus"}
+  ]},
+  { root:"sird-", theme:"heart", words:[
+    {word:"sirds", pos:"noun", affix:"(base)", en:"heart", def:"orgāns, kas sūknē asinis; arī jūtu simbols"},
+    {word:"sirsnīgs", pos:"adj", affix:"-sn-īgs", en:"cordial / warm-hearted", def:"silts un draudzīgs pret citiem"},
+    {word:"sirdsapziņa", pos:"noun", affix:"sirds- + apziņa", en:"conscience", def:"iekšēja izjūta par pareizo un nepareizo"}
+  ]},
+  { root:"prāt-", theme:"mind / reason", words:[
+    {word:"prāts", pos:"noun", affix:"(base)", en:"mind", def:"spēja domāt un saprast"},
+    {word:"prātīgs", pos:"adj", affix:"-īgs", en:"sensible", def:"tāds, kas domā un rīkojas saprātīgi"},
+    {word:"prātot", pos:"verb", affix:"-ot", en:"to ponder", def:"domāt, apsvērt kaut ko"},
+    {word:"neprātīgs", pos:"adj", affix:"ne-…-īgs", en:"unreasonable / insane", def:"tāds, kam trūkst saprāta"},
+    {word:"manuprāt", pos:"adv", affix:"manu- + prāt-", en:"in my opinion", def:"pēc manām domām"},
+    {word:"labprāt", pos:"adv", affix:"lab- + prāt-", en:"gladly / willingly", def:"ar prieku, bez iebildumiem"},
+    {word:"brīvprātīgs", pos:"adj", affix:"brīv- + prāt- + -īgs", en:"voluntary", def:"tāds, ko dara pēc pašas gribas, bez piespiešanas"}
+  ]},
+  { root:"jūt-", theme:"feel", words:[
+    {word:"justies", pos:"verb", affix:"(base) -ties", en:"to feel (oneself)", def:"izjust savu stāvokli vai noskaņojumu"},
+    {word:"jūtas", pos:"noun (pl)", affix:"-as", en:"feelings", def:"emocionāli pārdzīvojumi"},
+    {word:"jūtīgs", pos:"adj", affix:"-īgs", en:"sensitive", def:"tāds, kas viegli izjūt"},
+    {word:"izjust", pos:"verb", affix:"iz-", en:"to experience / feel deeply", def:"dziļi sajust kaut ko"},
+    {word:"sajūta", pos:"noun", affix:"sa-…-a", en:"sensation", def:"fiziska vai emocionāla izjūta"},
+    {word:"izjūta", pos:"noun", affix:"iz-…-a", en:"a sense / feel for something", def:"attīstīta spēja kaut ko intuitīvi saprast"}
+  ]},
+  { root:"mieg-", theme:"sleep", words:[
+    {word:"miegs", pos:"noun", affix:"(base)", en:"sleep", def:"atpūtas stāvoklis ar aizvērtām acīm"},
+    {word:"aizmigt", pos:"verb", affix:"aiz-", en:"to fall asleep", def:"sākt gulēt"},
+    {word:"miegains", pos:"adj", affix:"-ains", en:"sleepy", def:"tāds, kas grib gulēt"}
+  ]},
+  { root:"slim-", theme:"sick", words:[
+    {word:"slims", pos:"adj", affix:"(base)", en:"sick", def:"tāds, kam ir kāda slimība"},
+    {word:"slimība", pos:"noun", affix:"-ība", en:"illness", def:"veselības traucējums"},
+    {word:"slimnīca", pos:"noun", affix:"-nīca", en:"hospital", def:"iestāde, kur ārstē slimos"},
+    {word:"saslimt", pos:"verb", affix:"sa-…-t", en:"to fall ill", def:"kļūt slimam"},
+    {word:"slimnieks", pos:"noun", affix:"-nieks", en:"patient", def:"cilvēks, kas ir slims"},
+    {word:"saslimšana", pos:"noun", affix:"sa-…-šana", en:"falling ill", def:"process, kad kāds kļūst slims"}
+  ]}
+];
+
+const rootSelect = document.getElementById('rootSelect');
+const difficultySeg = document.getElementById('difficultySeg');
+const startBtn = document.getElementById('startBtn');
+const randomRootBtn = document.getElementById('randomRootBtn');
+const quizPanel = document.getElementById('quizPanel');
+const summaryPanel = document.getElementById('summaryPanel');
+const emptyState = document.getElementById('emptyState');
+const progressEl = document.getElementById('progress');
+const scoreEl = document.getElementById('score');
+const promptWord = document.getElementById('promptWord');
+const promptMeta = document.getElementById('promptMeta');
+const answerArea = document.getElementById('answerArea');
+const feedbackEl = document.getElementById('feedback');
+const skipBtn = document.getElementById('skipBtn');
+const nextBtn = document.getElementById('nextBtn');
+const summaryTitle = document.getElementById('summaryTitle');
+const summaryTable = document.getElementById('summaryTable');
+const newRootBtn = document.getElementById('newRootBtn');
+const retryBtn = document.getElementById('retryBtn');
+
+let difficulty = 'easy';
+let currentFamily = null;
+let queue = [];
+let qIndex = 0;
+let correctCount = 0;
+let answered = false;
+
+DATA.forEach((fam, i) => {
+  const opt = document.createElement('option');
+  opt.value = i;
+  opt.textContent = `${fam.root}  —  ${fam.theme}`;
+  rootSelect.appendChild(opt);
+});
+
+difficultySeg.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-mode]');
+  if (!btn) return;
+  difficulty = btn.dataset.mode;
+  [...difficultySeg.children].forEach(b => b.classList.toggle('active', b === btn));
+  if (currentFamily && quizPanel.style.display === 'block') {
+    renderQuestion();
+  }
+});
+
+randomRootBtn.addEventListener('click', () => {
+  rootSelect.value = Math.floor(Math.random() * DATA.length);
+});
+
+startBtn.addEventListener('click', () => startRound(parseInt(rootSelect.value, 10) || 0));
+newRootBtn.addEventListener('click', () => {
+  randomRootBtn.click();
+  startRound(parseInt(rootSelect.value, 10));
+});
+retryBtn.addEventListener('click', () => startRound(DATA.indexOf(currentFamily)));
+skipBtn.addEventListener('click', () => { if (!answered) revealAnswer(false, true); else nextQuestion(); });
+nextBtn.addEventListener('click', nextQuestion);
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function highlightRoot(word, root){
+  const variants = root.split('/').map(r => r.trim().replace(/-/g, ''));
+  const lower = word.toLowerCase();
+  for (const bare of variants){
+    const idx = lower.indexOf(bare.toLowerCase());
+    if (idx !== -1){
+      return word.slice(0, idx) + '<span class="root">' + word.slice(idx, idx + bare.length) + '</span>' + word.slice(idx + bare.length);
+    }
+  }
+  return word;
+}
+
+// Distractors: mostly other words from the same root family (tests whether you know
+// which specific derivative means what), with a 25% chance per slot of pulling a word
+// with the same grammatical function (POS) from a different family instead.
+function pickDistractors(item, key){
+  const correctText = item[key];
+  const familyPool = shuffle(currentFamily.words.filter(w => w !== item));
+  const posPool = shuffle(DATA.flatMap(fam => fam.words).filter(w => w !== item && w.pos === item.pos));
+  const allPool = shuffle(DATA.flatMap(fam => fam.words).filter(w => w !== item));
+
+  const chosen = [];
+  const usedTexts = new Set([correctText]);
+
+  function takeFrom(pool){
+    while (pool.length){
+      const w = pool.shift();
+      if (!usedTexts.has(w[key])){
+        usedTexts.add(w[key]);
+        chosen.push(w[key]);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  while (chosen.length < 3){
+    const preferFunctionPool = Math.random() < 0.25;
+    const added = preferFunctionPool
+      ? (takeFrom(posPool) || takeFrom(familyPool))
+      : (takeFrom(familyPool) || takeFrom(posPool));
+    if (!added && !takeFrom(allPool)) break;
+  }
+  return chosen;
+}
+
+function startRound(familyIndex){
+  currentFamily = DATA[familyIndex];
+  rootSelect.value = familyIndex;
+  queue = shuffle(currentFamily.words);
+  qIndex = 0;
+  correctCount = 0;
+  emptyState.style.display = 'none';
+  summaryPanel.style.display = 'none';
+  quizPanel.style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  nextBtn.style.display = 'none';
+  feedbackEl.className = 'feedback';
+  feedbackEl.textContent = '';
+
+  const item = queue[qIndex];
+  progressEl.textContent = `Word ${qIndex + 1} / ${queue.length}  ·  root ${currentFamily.root}`;
+  scoreEl.textContent = `Score: ${correctCount} / ${qIndex}`;
+
+  answerArea.innerHTML = '';
+
+  if (difficulty === 'hard'){
+    promptWord.textContent = item.en;
+    promptMeta.innerHTML = `<span class="chip">root ${currentFamily.root}</span><span class="chip">${item.pos}</span><span class="chip">${item.affix}</span>`;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'hard-input';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Type the Latvian word…';
+    input.id = 'hardInput';
+    const submit = document.createElement('button');
+    submit.className = 'primary';
+    submit.textContent = 'Check';
+    submit.onclick = checkHardAnswer;
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') checkHardAnswer(); });
+    wrap.appendChild(input);
+    wrap.appendChild(submit);
+    answerArea.appendChild(wrap);
+    setTimeout(() => input.focus(), 0);
+  } else {
+    promptWord.innerHTML = highlightRoot(item.word, currentFamily.root);
+    promptMeta.innerHTML = `<span class="chip">${item.pos}</span><span class="chip">${item.affix}</span>`;
+
+    const key = difficulty === 'easy' ? 'en' : 'def';
+    const correctText = item[key];
+    const distractors = pickDistractors(item, key);
+    const options = shuffle([correctText, ...distractors]);
+    const container = document.createElement('div');
+    container.className = 'choices';
+    options.forEach(optText => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = optText;
+      btn.onclick = () => checkChoice(btn, optText, correctText);
+      container.appendChild(btn);
+    });
+    answerArea.appendChild(container);
+  }
+}
+
+function checkChoice(btn, chosen, correctText){
+  if (answered) return;
+  answered = true;
+  const isCorrect = chosen === correctText;
+  [...answerArea.querySelectorAll('.choice-btn')].forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correctText) b.classList.add('correct');
+    else if (b === btn) b.classList.add('incorrect');
+  });
+  revealAnswer(isCorrect, false, correctText);
+}
+
+function checkHardAnswer(){
+  if (answered) return;
+  const input = document.getElementById('hardInput');
+  const val = normalizeLv(input.value);
+  const item = queue[qIndex];
+  const isCorrect = val.length > 0 && val === normalizeLv(item.word);
+  answered = true;
+  input.disabled = true;
+  revealAnswer(isCorrect, false, item.word);
+}
+
+function normalizeLv(s){
+  return s.trim().toLowerCase().replace(/[.!?]+$/, '');
+}
+
+function revealAnswer(isCorrect, skipped, correctText){
+  answered = true;
+  if (isCorrect) correctCount++;
+  const item = queue[qIndex];
+  feedbackEl.className = 'feedback show ' + (isCorrect ? 'good' : 'bad');
+  if (skipped){
+    feedbackEl.textContent = `Skipped. Correct answer: ${correctText !== undefined ? correctText : formatAnswer(item)}`;
+  } else {
+    feedbackEl.textContent = isCorrect ? '✅ Correct!' : `❌ Not quite. Correct answer: ${correctText !== undefined ? correctText : formatAnswer(item)}`;
+  }
+  scoreEl.textContent = `Score: ${correctCount} / ${qIndex + 1}`;
+  nextBtn.style.display = 'inline-block';
+  skipBtn.style.display = 'none';
+}
+
+function formatAnswer(item){
+  if (difficulty === 'hard') return item.word;
+  return difficulty === 'easy' ? item.en : item.def;
+}
+
+function nextQuestion(){
+  qIndex++;
+  skipBtn.style.display = 'inline-block';
+  if (qIndex >= queue.length){
+    endRound();
+  } else {
+    renderQuestion();
+  }
+}
+
+function endRound(){
+  quizPanel.style.display = 'none';
+  summaryPanel.style.display = 'block';
+  summaryTitle.textContent = `${currentFamily.root} — ${correctCount} / ${queue.length} correct`;
+  summaryTable.innerHTML = '';
+  currentFamily.words.forEach(w => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${highlightRoot(w.word, currentFamily.root)}</td><td>${w.pos}</td><td>${w.affix}</td><td>${w.en}</td><td>${w.def}</td>`;
+    summaryTable.appendChild(tr);
+  });
+}
+
+// --- Notes ---
+const notesArea = document.getElementById('notesArea');
+const notesStatus = document.getElementById('notesStatus');
+const insertWordBtn = document.getElementById('insertWordBtn');
+const saveNotesBtn = document.getElementById('saveNotesBtn');
+const loadNotesBtn = document.getElementById('loadNotesBtn');
+const notesFileInput = document.getElementById('notesFileInput');
+const canUseFS = 'showSaveFilePicker' in window;
+let notesFileHandle = null;
+
+insertWordBtn.addEventListener('click', () => {
+  const item = queue[qIndex];
+  const stamp = new Date().toLocaleString();
+  let line;
+  if (currentFamily && item){
+    line = `- [${stamp}] **${currentFamily.root}** ${item.word} — ${item.en}: `;
+  } else {
+    line = `- [${stamp}] `;
+  }
+  const sep = notesArea.value && !notesArea.value.endsWith('\n') ? '\n' : '';
+  notesArea.value += sep + line;
+  notesArea.focus();
+  notesArea.selectionStart = notesArea.selectionEnd = notesArea.value.length;
+});
+
+saveNotesBtn.addEventListener('click', async () => {
+  const text = notesArea.value;
+  if (canUseFS){
+    try {
+      if (!notesFileHandle){
+        notesFileHandle = await window.showSaveFilePicker({
+          suggestedName: 'latvian-root-trainer-notes.md',
+          types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] } }]
+        });
+      }
+      const writable = await notesFileHandle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      notesStatus.textContent = `Saved to ${notesFileHandle.name} · ${new Date().toLocaleTimeString()}`;
+    } catch (err){
+      if (err.name !== 'AbortError') notesStatus.textContent = 'Save failed — see console';
+      if (err.name !== 'AbortError') console.error(err);
+    }
+  } else {
+    const blob = new Blob([text], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'latvian-root-trainer-notes.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    notesStatus.textContent = 'Downloaded (move it into the project folder to keep it in one place)';
+  }
+});
+
+loadNotesBtn.addEventListener('click', async () => {
+  if (canUseFS){
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'Markdown / text', accept: { 'text/markdown': ['.md'], 'text/plain': ['.txt'] } }]
+      });
+      notesFileHandle = handle;
+      const file = await handle.getFile();
+      notesArea.value = await file.text();
+      notesStatus.textContent = `Loaded ${handle.name}`;
+    } catch (err){
+      if (err.name !== 'AbortError') console.error(err);
+    }
+  } else {
+    notesFileInput.click();
+  }
+});
+
+notesFileInput.addEventListener('change', () => {
+  const file = notesFileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { notesArea.value = reader.result; notesStatus.textContent = `Loaded ${file.name}`; };
+  reader.readAsText(file);
+});
+</script>
+</body>
+</html>

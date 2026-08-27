@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Russian Root Trainer</title>
+<style>
+  :root{
+    --bg:#f6f5f2;
+    --card:#ffffff;
+    --ink:#20211f;
+    --muted:#6b6d68;
+    --accent:#7a5ee0;
+    --accent-ink:#ffffff;
+    --good:#2f9e5b;
+    --good-bg:#e7f7ee;
+    --bad:#d64545;
+    --bad-bg:#fdecec;
+    --border:#e3e1db;
+    --chip:#efece4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1c1c1e;
+      --card:#28282b;
+      --ink:#f0efec;
+      --muted:#9a9a96;
+      --accent:#9884f0;
+      --accent-ink:#1c1c1e;
+      --good:#54c47f;
+      --good-bg:#123a24;
+      --bad:#e8706a;
+      --bad-bg:#3a1615;
+      --border:#3a3a3d;
+      --chip:#333335;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 64px;
+  }
+  .wrap{width:100%;max-width:720px;}
+  h1{font-size:1.5rem;margin:0 0 4px;}
+  .sub{color:var(--muted);margin:0 0 24px;font-size:0.95rem;}
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:16px;
+  }
+
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  label{font-size:0.85rem;color:var(--muted);display:block;margin-bottom:6px;}
+
+  select, button, input[type="text"]{
+    font-family:inherit;
+    font-size:0.95rem;
+    border-radius:8px;
+    border:1px solid var(--border);
+    padding:9px 12px;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  select{flex:1;min-width:180px;}
+
+  .segmented{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .segmented button{
+    border:none;border-radius:0;background:var(--card);
+    padding:9px 14px;cursor:pointer;color:var(--ink);
+  }
+  .segmented button + button{border-left:1px solid var(--border);}
+  .segmented button.active{background:var(--accent);color:var(--accent-ink);font-weight:600;}
+
+  button.primary{
+    background:var(--accent);color:var(--accent-ink);border:none;
+    font-weight:600;cursor:pointer;padding:10px 16px;
+  }
+  button.ghost{background:transparent;cursor:pointer;}
+  button:disabled{opacity:0.5;cursor:default;}
+
+  .quiz-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .progress{color:var(--muted);font-size:0.85rem;}
+  .score{color:var(--muted);font-size:0.85rem;}
+
+  .prompt{
+    text-align:center;
+    padding:28px 12px 22px;
+  }
+  .prompt .word{font-size:2rem;font-weight:700;}
+  .prompt .word .root{color:var(--accent);}
+  .prompt .meta{color:var(--muted);font-size:0.85rem;margin-top:6px;}
+  .chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:0.78rem;margin:0 3px;}
+
+  .choices{display:grid;gap:10px;grid-template-columns:1fr;}
+  .choice-btn{
+    text-align:left;padding:12px 14px;cursor:pointer;font-size:0.95rem;
+    background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--ink);
+  }
+  .choice-btn:hover:not(:disabled){border-color:var(--accent);}
+  .choice-btn.correct{background:var(--good-bg);border-color:var(--good);color:var(--good);font-weight:600;}
+  .choice-btn.incorrect{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);font-weight:600;}
+
+  .hard-input{display:flex;gap:10px;}
+  .hard-input input{flex:1;}
+
+  .feedback{
+    margin-top:14px;padding:10px 14px;border-radius:10px;font-size:0.9rem;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.good{background:var(--good-bg);color:var(--good);}
+  .feedback.bad{background:var(--bad-bg);color:var(--bad);}
+
+  .actions{display:flex;justify-content:flex-end;margin-top:16px;gap:10px;}
+
+  table{width:100%;border-collapse:collapse;font-size:0.88rem;}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);}
+  th{color:var(--muted);font-weight:600;}
+  td .root{color:var(--accent);font-weight:700;}
+
+  .empty{color:var(--muted);text-align:center;padding:40px 12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Russian Root Trainer</h1>
+  <p class="sub">Pick a Russian root, drill every word built from it, and connect root + affix to meaning.</p>
+
+  <div class="panel">
+    <div class="row" style="margin-bottom:14px;">
+      <div style="flex:1;min-width:180px;">
+        <label for="rootSelect">Root family</label>
+        <select id="rootSelect"></select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="ghost" id="randomRootBtn" title="Pick a random root">🎲 Random</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <label>Difficulty</label>
+        <div class="segmented" id="difficultySeg">
+          <button data-mode="easy" class="active">Easy · RU→EN</button>
+          <button data-mode="medium">Medium · RU→RU</button>
+          <button data-mode="hard">Hard · Type RU word</button>
+        </div>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="primary" id="startBtn">Start round</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="quizPanel" style="display:none;">
+    <div class="quiz-head">
+      <span class="progress" id="progress"></span>
+      <span class="score" id="score"></span>
+    </div>
+
+    <div class="prompt">
+      <div class="word" id="promptWord"></div>
+      <div class="meta" id="promptMeta"></div>
+    </div>
+
+    <div id="answerArea"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="ghost" id="skipBtn">Skip</button>
+      <button class="primary" id="nextBtn" style="display:none;">Next →</button>
+    </div>
+  </div>
+
+  <div class="panel" id="summaryPanel" style="display:none;">
+    <h2 id="summaryTitle" style="margin-top:0;"></h2>
+    <table>
+      <thead><tr><th>Word</th><th>Part of speech</th><th>Affix</th><th>English</th><th>Meaning (RU)</th></tr></thead>
+      <tbody id="summaryTable"></tbody>
+    </table>
+    <div class="actions">
+      <button class="ghost" id="newRootBtn">New root</button>
+      <button class="primary" id="retryBtn">Try again</button>
+    </div>
+  </div>
+
+  <div class="empty" id="emptyState">Choose a root above and press <strong>Start round</strong>.</div>
+
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:1.05rem;">📝 Notes</h2>
+      <span class="progress" id="notesStatus"></span>
+    </div>
+    <p class="sub" style="margin:0 0 10px;">Jot down anything worth revisiting — words that trip you up, patterns you notice. Save to a file and we can go through it together in chat.</p>
+    <textarea id="notesArea" rows="8" style="width:100%;resize:vertical;font-family:inherit;font-size:0.9rem;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--ink);"></textarea>
+    <div class="row" style="margin-top:10px;justify-content:space-between;">
+      <button class="ghost" id="insertWordBtn" title="Insert the word currently on screen">+ current word</button>
+      <div class="row" style="gap:8px;">
+        <button class="ghost" id="loadNotesBtn">Open notes file…</button>
+        <button class="primary" id="saveNotesBtn">Save notes to file</button>
+      </div>
+    </div>
+    <input type="file" id="notesFileInput" accept=".md,.txt" style="display:none;">
+  </div>
+</div>
+
+<script>
+const DATA = [
+  { root:"серд-", theme:"heart / anger", words:[
+    {ru:"сердце", pos:"noun", affix:"(base)", en:"heart", accept:["heart"], ru_def:"орган, который качает кровь; также символ чувств"},
+    {ru:"сердиться", pos:"verb", affix:"-и-ть-ся", en:"to be angry", accept:["to be angry","be angry","to get angry","angry"], ru_def:"испытывать гнев, злиться на кого-то"},
+    {ru:"рассердиться", pos:"verb", affix:"рас-…-ся", en:"to get angry (completed)", accept:["to get angry","to become angry"], ru_def:"начать сердиться, разозлиться"},
+    {ru:"сердитый", pos:"adj", affix:"-ит-", en:"angry", accept:["angry"], ru_def:"тот, кто сердится; хмурый, гневный"},
+    {ru:"сердечный", pos:"adj", affix:"-ечн-", en:"cordial / heart-related", accept:["cordial","warm-hearted","heart-related","hearty"], ru_def:"тёплый, искренний; или относящийся к сердцу"},
+    {ru:"сердечко", pos:"noun (dim)", affix:"-ечк-", en:"little heart", accept:["little heart","small heart"], ru_def:"маленькое сердце, ласковое слово"},
+    {ru:"сердцебиение", pos:"noun", affix:"серд- + -це + -биение", en:"heartbeat", accept:["heartbeat"], ru_def:"ритмичные сокращения сердца"},
+    {ru:"усердный", pos:"adj", affix:"у-…-н-", en:"diligent", accept:["diligent","hard-working"], ru_def:"старательный, работающий с полной отдачей"},
+    {ru:"усердие", pos:"noun", affix:"у-…-и-е", en:"diligence", accept:["diligence"], ru_def:"старательность, усиленное старание"},
+    {ru:"сердечно", pos:"adv", affix:"-ечно", en:"cordially", accept:["cordially","warmly"], ru_def:"тепло, искренне"}
+  ]},
+  { root:"вод-", theme:"water", words:[
+    {ru:"вода", pos:"noun", affix:"(base)", en:"water", accept:["water"], ru_def:"прозрачная жидкость без цвета и запаха"},
+    {ru:"водный", pos:"adj", affix:"-н-", en:"aquatic / water-", accept:["aquatic","water","watery"], ru_def:"относящийся к воде"},
+    {ru:"водичка", pos:"noun (dim)", affix:"-ичк-", en:"water (affectionate)", accept:["water","little water"], ru_def:"ласковое слово от «вода»"},
+    {ru:"подводный", pos:"adj", affix:"под-…-н-", en:"underwater", accept:["underwater","submarine"], ru_def:"находящийся под водой"},
+    {ru:"водопад", pos:"noun", affix:"вод- + -пад", en:"waterfall", accept:["waterfall"], ru_def:"поток воды, падающий с высоты"},
+    {ru:"наводнение", pos:"noun", affix:"на-…-ение", en:"flood", accept:["flood"], ru_def:"затопление местности водой"},
+    {ru:"водопровод", pos:"noun", affix:"вод- + -о- + -провод", en:"plumbing / water supply", accept:["plumbing","water supply"], ru_def:"система труб для подачи воды"},
+    {ru:"водоём", pos:"noun", affix:"вод- + -о- + -ём", en:"body of water", accept:["body of water","reservoir"], ru_def:"естественное или искусственное скопление воды"}
+  ]},
+  { root:"ход-", theme:"go / walk / motion", words:[
+    {ru:"ходить", pos:"verb", affix:"(base) -ить", en:"to walk / to go", accept:["to walk","to go"], ru_def:"передвигаться пешком, регулярно посещать"},
+    {ru:"ход", pos:"noun", affix:"(bare root)", en:"motion / course / move", accept:["motion","course","move"], ru_def:"движение, течение событий"},
+    {ru:"выход", pos:"noun", affix:"вы- +", en:"exit", accept:["exit","way out"], ru_def:"место, через которое выходят"},
+    {ru:"вход", pos:"noun", affix:"в- +", en:"entrance", accept:["entrance","way in","entry"], ru_def:"место, через которое входят"},
+    {ru:"переход", pos:"noun", affix:"пере- +", en:"crossing / transition", accept:["crossing","transition","crosswalk"], ru_def:"место или момент перехода из одного в другое"},
+    {ru:"ходьба", pos:"noun", affix:"-ьб-", en:"walking (activity)", accept:["walking"], ru_def:"процесс, когда кто-то идёт пешком"},
+    {ru:"приход", pos:"noun", affix:"при-", en:"arrival", accept:["arrival"], ru_def:"момент, когда кто-то приходит"},
+    {ru:"доход", pos:"noun", affix:"до-", en:"income", accept:["income"], ru_def:"деньги, которые кто-то получает"},
+    {ru:"расход", pos:"noun", affix:"рас-", en:"expense", accept:["expense","expenditure"], ru_def:"деньги, которые кто-то тратит"},
+    {ru:"находить", pos:"verb", affix:"на-…-ить", en:"to find", accept:["to find"], ru_def:"обнаруживать что-то в результате поиска"}
+  ]},
+  { root:"говор-", theme:"speak", words:[
+    {ru:"говорить", pos:"verb", affix:"(base)", en:"to speak / to talk", accept:["to speak","to talk"], ru_def:"произносить слова, общаться"},
+    {ru:"разговор", pos:"noun", affix:"раз- +", en:"conversation", accept:["conversation","talk"], ru_def:"обмен репликами между людьми"},
+    {ru:"говорливый", pos:"adj", affix:"-лив-", en:"talkative", accept:["talkative","chatty"], ru_def:"тот, кто много говорит"},
+    {ru:"приговор", pos:"noun", affix:"при- +", en:"verdict / sentence", accept:["verdict","sentence"], ru_def:"решение суда"},
+    {ru:"уговор", pos:"noun", affix:"у- +", en:"agreement / persuasion", accept:["agreement","deal","persuasion"], ru_def:"договорённость, достигнутая уговариванием"},
+    {ru:"заговор", pos:"noun", affix:"за-", en:"conspiracy / plot", accept:["conspiracy","plot"], ru_def:"тайный сговор против кого-то"},
+    {ru:"договор", pos:"noun", affix:"до-", en:"contract / agreement", accept:["contract","agreement"], ru_def:"письменное соглашение между сторонами"},
+    {ru:"поговорка", pos:"noun", affix:"по-…-к-а", en:"saying / proverb", accept:["saying","proverb"], ru_def:"короткое народное изречение"}
+  ]},
+  { root:"дом-", theme:"house / home", words:[
+    {ru:"дом", pos:"noun", affix:"(base)", en:"house / home", accept:["house","home"], ru_def:"здание, где живут люди"},
+    {ru:"домик", pos:"noun (dim)", affix:"-ик", en:"little house", accept:["little house","small house"], ru_def:"маленький дом"},
+    {ru:"домище", pos:"noun (augm)", affix:"-ищ-", en:"huge house", accept:["huge house","big house"], ru_def:"очень большой дом"},
+    {ru:"домашний", pos:"adj", affix:"-ашн-", en:"home / domestic", accept:["home","domestic","homemade"], ru_def:"относящийся к дому, семье"},
+    {ru:"бездомный", pos:"adj", affix:"без-…-н-", en:"homeless", accept:["homeless"], ru_def:"не имеющий дома"},
+    {ru:"домохозяйка", pos:"noun", affix:"дом- + -о- + хозяйка", en:"housewife", accept:["housewife"], ru_def:"женщина, которая ведёт домашнее хозяйство"},
+    {ru:"надомный", pos:"adj", affix:"на-…-н-", en:"home-based", accept:["home-based"], ru_def:"выполняемый на дому, не в офисе"}
+  ]},
+  { root:"пис-", theme:"write", words:[
+    {ru:"писать", pos:"verb", affix:"(base)", en:"to write", accept:["to write"], ru_def:"создавать текст буквами"},
+    {ru:"письмо", pos:"noun", affix:"-ьм-", en:"letter", accept:["letter"], ru_def:"текст, который отправляют кому-то"},
+    {ru:"писатель", pos:"noun", affix:"-атель", en:"writer", accept:["writer","author"], ru_def:"человек, который пишет книги"},
+    {ru:"надпись", pos:"noun", affix:"над- + -ись", en:"inscription", accept:["inscription","sign","label"], ru_def:"текст, написанный на предмете"},
+    {ru:"переписка", pos:"noun", affix:"пере- + -иск-а", en:"correspondence", accept:["correspondence"], ru_def:"обмен письмами"},
+    {ru:"выписывать", pos:"verb", affix:"вы- + -ыва-", en:"to write out / subscribe", accept:["to write out","to subscribe","to prescribe"], ru_def:"писать, выбирая нужное; или оформлять подписку"},
+    {ru:"подпись", pos:"noun", affix:"под-", en:"signature", accept:["signature"], ru_def:"собственноручно написанное имя под документом"},
+    {ru:"запись", pos:"noun", affix:"за-", en:"recording / entry", accept:["recording","entry"], ru_def:"зафиксированная информация"},
+    {ru:"описание", pos:"noun", affix:"о-…-ание", en:"description", accept:["description"], ru_def:"текст, который рассказывает о чём-то"},
+    {ru:"расписание", pos:"noun", affix:"рас-…-ание", en:"schedule", accept:["schedule","timetable"], ru_def:"план с указанием времени событий"}
+  ]},
+  { root:"люб-", theme:"love", words:[
+    {ru:"любить", pos:"verb", affix:"(base)", en:"to love", accept:["to love"], ru_def:"испытывать сильную привязанность"},
+    {ru:"любовь", pos:"noun", affix:"-овь", en:"love", accept:["love"], ru_def:"сильное чувство привязанности"},
+    {ru:"любимый", pos:"adj / noun", affix:"-им-", en:"beloved / favorite", accept:["beloved","favorite","favourite"], ru_def:"тот, кого сильно любят; самый предпочитаемый"},
+    {ru:"влюбиться", pos:"verb", affix:"в- + -и-ть-ся", en:"to fall in love", accept:["to fall in love"], ru_def:"начать любить кого-то романтически"},
+    {ru:"любезный", pos:"adj", affix:"-езн-", en:"kind / courteous", accept:["kind","courteous","polite"], ru_def:"вежливый, приятный в общении"},
+    {ru:"любопытный", pos:"adj", affix:"люб- + -о- + -пытн-", en:"curious", accept:["curious"], ru_def:"тот, кто хочет узнать что-то новое"},
+    {ru:"полюбить", pos:"verb", affix:"по-", en:"to grow to love", accept:["to grow to love","to fall in love"], ru_def:"начать любить кого-то или что-то"},
+    {ru:"любитель", pos:"noun", affix:"-итель", en:"amateur / enthusiast", accept:["amateur","enthusiast"], ru_def:"тот, кто занимается чем-то не профессионально, а для удовольствия"}
+  ]},
+  { root:"добр-", theme:"good / kind", words:[
+    {ru:"добрый", pos:"adj", affix:"(base)", en:"kind", accept:["kind","good-hearted"], ru_def:"тот, кто делает добро другим"},
+    {ru:"доброта", pos:"noun", affix:"-от-", en:"kindness", accept:["kindness"], ru_def:"качество быть добрым"},
+    {ru:"добряк", pos:"noun", affix:"-як", en:"kind-hearted person", accept:["kind person","softy"], ru_def:"разговорное слово: очень добрый человек"},
+    {ru:"добродушный", pos:"adj", affix:"добро- + -душ- + -н-", en:"good-natured", accept:["good-natured","good-humored"], ru_def:"с добрым, мягким характером"},
+    {ru:"недобрый", pos:"adj", affix:"не- +", en:"unkind", accept:["unkind","unfriendly"], ru_def:"не добрый, враждебный"},
+    {ru:"одобрить", pos:"verb", affix:"о-…-ить", en:"to approve", accept:["to approve"], ru_def:"выразить согласие с чем-то"},
+    {ru:"одобрение", pos:"noun", affix:"о-…-ение", en:"approval", accept:["approval"], ru_def:"согласие, положительная оценка"}
+  ]},
+  { root:"крас-", theme:"beauty", words:[
+    {ru:"красивый", pos:"adj", affix:"(base) -ив-", en:"beautiful", accept:["beautiful","pretty"], ru_def:"приятный на вид, радующий глаз"},
+    {ru:"красота", pos:"noun", affix:"-от-", en:"beauty", accept:["beauty"], ru_def:"качество быть красивым"},
+    {ru:"украшать", pos:"verb", affix:"у- + -а-ть", en:"to decorate", accept:["to decorate","to adorn"], ru_def:"делать что-то красивее, добавляя украшения"},
+    {ru:"украшение", pos:"noun", affix:"у- + -ени-е", en:"decoration", accept:["decoration","ornament"], ru_def:"предмет, которым украшают"},
+    {ru:"прекрасный", pos:"adj", affix:"пре- + -н-", en:"wonderful / beautiful", accept:["wonderful","beautiful","excellent"], ru_def:"очень красивый или очень хороший"},
+    {ru:"красавица", pos:"noun", affix:"-авиц-а", en:"beauty / beautiful woman", accept:["beauty","beautiful woman"], ru_def:"очень красивая женщина"},
+    {ru:"красочный", pos:"adj", affix:"-очн-", en:"colorful / vivid", accept:["colorful","vivid"], ru_def:"яркий, полный красок"}
+  ]},
+  { root:"свет-", theme:"light", words:[
+    {ru:"свет", pos:"noun", affix:"(base)", en:"light", accept:["light"], ru_def:"то, что позволяет видеть; электромагнитное излучение"},
+    {ru:"светлый", pos:"adj", affix:"-л-", en:"bright / light-colored", accept:["bright","light-colored","light"], ru_def:"полный света, не тёмный"},
+    {ru:"светить", pos:"verb", affix:"-и-ть", en:"to shine", accept:["to shine"], ru_def:"испускать свет"},
+    {ru:"рассвет", pos:"noun", affix:"рас- +", en:"dawn", accept:["dawn","sunrise"], ru_def:"начало дня, когда становится светло"},
+    {ru:"светлячок", pos:"noun (dim)", affix:"-ячок", en:"firefly", accept:["firefly"], ru_def:"маленькое насекомое, которое светится"},
+    {ru:"освещение", pos:"noun", affix:"о-…-ение", en:"lighting", accept:["lighting","illumination"], ru_def:"искусственный свет в помещении или на улице"},
+    {ru:"просвещение", pos:"noun", affix:"про-…-ение", en:"enlightenment", accept:["enlightenment"], ru_def:"распространение знаний и образования"},
+    {ru:"светофор", pos:"noun", affix:"свет- + -о- + -фор", en:"traffic light", accept:["traffic light"], ru_def:"устройство с цветными сигналами для регулировки движения"}
+  ]},
+  { root:"игр-", theme:"play / game", words:[
+    {ru:"играть", pos:"verb", affix:"(base)", en:"to play", accept:["to play"], ru_def:"заниматься игрой, развлекаться"},
+    {ru:"игра", pos:"noun", affix:"(bare root)", en:"game / play", accept:["game","play"], ru_def:"занятие для развлечения по правилам"},
+    {ru:"игрушка", pos:"noun (dim)", affix:"-ушк-", en:"toy", accept:["toy"], ru_def:"предмет, с которым играют дети"},
+    {ru:"игрок", pos:"noun", affix:"-ок", en:"player", accept:["player"], ru_def:"тот, кто играет"},
+    {ru:"выигрывать", pos:"verb", affix:"вы- + -ыва-", en:"to win", accept:["to win"], ru_def:"побеждать в игре"},
+    {ru:"проигрыш", pos:"noun", affix:"про- + -ыш", en:"loss / defeat", accept:["loss","defeat"], ru_def:"поражение в игре или споре"},
+    {ru:"игривый", pos:"adj", affix:"-ив-", en:"playful", accept:["playful"], ru_def:"склонный к игре, шутливый"},
+    {ru:"проиграть", pos:"verb", affix:"про-", en:"to lose", accept:["to lose"], ru_def:"потерпеть поражение в игре или споре"}
+  ]},
+  { root:"работ-", theme:"work", words:[
+    {ru:"работать", pos:"verb", affix:"(base)", en:"to work", accept:["to work"], ru_def:"заниматься трудом"},
+    {ru:"работа", pos:"noun", affix:"(bare root)", en:"work / job", accept:["work","job"], ru_def:"деятельность, труд; место службы"},
+    {ru:"работник", pos:"noun", affix:"-ник", en:"worker", accept:["worker","employee"], ru_def:"человек, который работает"},
+    {ru:"работящий", pos:"adj", affix:"-ящ-", en:"hardworking", accept:["hardworking","industrious"], ru_def:"тот, кто много и охотно работает"},
+    {ru:"безработный", pos:"adj / noun", affix:"без-…-н-", en:"unemployed", accept:["unemployed"], ru_def:"не имеющий работы"},
+    {ru:"заработать", pos:"verb", affix:"за-", en:"to earn", accept:["to earn"], ru_def:"получить деньги за труд"},
+    {ru:"обработать", pos:"verb", affix:"об-", en:"to process / treat", accept:["to process","to treat"], ru_def:"подвергнуть что-то воздействию для изменения"}
+  ]},
+  { root:"молод-", theme:"young", words:[
+    {ru:"молодой", pos:"adj", affix:"(base)", en:"young", accept:["young"], ru_def:"не старый, находящийся в начале жизни"},
+    {ru:"молодость", pos:"noun", affix:"-ость", en:"youth", accept:["youth"], ru_def:"период, когда человек молод"},
+    {ru:"молодец", pos:"noun", affix:"-ец", en:"well done! / fine fellow", accept:["well done","good job","fine young man"], ru_def:"похвала: тот, кто хорошо справился"},
+    {ru:"омолодить", pos:"verb", affix:"о- +", en:"to rejuvenate", accept:["to rejuvenate","to make younger"], ru_def:"сделать кого-то моложе на вид"},
+    {ru:"молоденький", pos:"adj (dim)", affix:"-еньк-", en:"youngish", accept:["youngish","quite young"], ru_def:"довольно молодой (ласково)"},
+    {ru:"молодёжь", pos:"noun (collective)", affix:"-ёжь", en:"youth / young people", accept:["youth","young people"], ru_def:"молодые люди как группа"},
+    {ru:"молодожёны", pos:"noun (pl)", affix:"молод- + -о- + -жён-ы", en:"newlyweds", accept:["newlyweds"], ru_def:"недавно поженившаяся пара"}
+  ]},
+  { root:"стар-", theme:"old", words:[
+    {ru:"старый", pos:"adj", affix:"(base)", en:"old", accept:["old"], ru_def:"не новый, много лет проживший или существующий"},
+    {ru:"старость", pos:"noun", affix:"-ость", en:"old age", accept:["old age"], ru_def:"поздний период жизни"},
+    {ru:"старик", pos:"noun", affix:"-ик", en:"old man", accept:["old man"], ru_def:"пожилой мужчина"},
+    {ru:"старушка", pos:"noun (dim)", affix:"-ушк-", en:"little old lady", accept:["old lady","little old woman"], ru_def:"пожилая женщина (ласково)"},
+    {ru:"устареть", pos:"verb", affix:"у- +", en:"to become obsolete", accept:["to become obsolete","to become outdated"], ru_def:"перестать быть современным"},
+    {ru:"старинный", pos:"adj", affix:"-инн-", en:"ancient / antique", accept:["ancient","antique"], ru_def:"очень старый, старинных времён"},
+    {ru:"стареть", pos:"verb", affix:"-еть", en:"to age / to grow old", accept:["to age","to grow old"], ru_def:"становиться старше"},
+    {ru:"старший", pos:"adj", affix:"-ш- (comparative)", en:"elder / senior", accept:["elder","senior"], ru_def:"более старый по возрасту или должности"}
+  ]},
+  { root:"уч-", theme:"learn / teach", words:[
+    {ru:"учить", pos:"verb", affix:"(base)", en:"to teach / to learn", accept:["to teach","to learn"], ru_def:"передавать или получать знания"},
+    {ru:"учитель", pos:"noun", affix:"-итель", en:"teacher", accept:["teacher"], ru_def:"человек, который учит других"},
+    {ru:"ученик", pos:"noun", affix:"-еник", en:"pupil / student", accept:["pupil","student"], ru_def:"тот, кого учат; школьник"},
+    {ru:"изучать", pos:"verb", affix:"из-…-ать", en:"to study", accept:["to study"], ru_def:"подробно узнавать что-то новое"},
+    {ru:"учёба", pos:"noun", affix:"-ёб-а", en:"studies", accept:["studies","schooling"], ru_def:"процесс обучения"},
+    {ru:"научить", pos:"verb", affix:"на-", en:"to teach (someone something)", accept:["to teach"], ru_def:"передать кому-то знания или умения"},
+    {ru:"учебник", pos:"noun", affix:"-ебник", en:"textbook", accept:["textbook"], ru_def:"книга для обучения по предмету"},
+    {ru:"обучение", pos:"noun", affix:"об-…-ение", en:"training / education", accept:["training","education"], ru_def:"процесс передачи знаний и навыков"}
+  ]},
+  { root:"жи-/жив-", theme:"life / live", words:[
+    {ru:"жить", pos:"verb", affix:"(base)", en:"to live", accept:["to live"], ru_def:"существовать, быть живым"},
+    {ru:"жизнь", pos:"noun", affix:"-знь", en:"life", accept:["life"], ru_def:"существование живого существа"},
+    {ru:"живой", pos:"adj", affix:"-ой", en:"alive", accept:["alive","living"], ru_def:"тот, кто жив, не мёртвый"},
+    {ru:"жизненный", pos:"adj", affix:"-енн-", en:"vital / life-related", accept:["vital","life-related"], ru_def:"относящийся к жизни, важный для неё"},
+    {ru:"пережить", pos:"verb", affix:"пере-", en:"to survive / live through", accept:["to survive","to live through"], ru_def:"остаться живым после трудного события"},
+    {ru:"живопись", pos:"noun", affix:"жив- + -о- + -пись", en:"painting (art)", accept:["painting"], ru_def:"искусство создания изображений красками"},
+    {ru:"оживить", pos:"verb", affix:"о-…-ить", en:"to revive", accept:["to revive"], ru_def:"вернуть к жизни или сделать более живым"}
+  ]},
+  { root:"смотр-", theme:"look / watch", words:[
+    {ru:"смотреть", pos:"verb", affix:"(base)", en:"to look / to watch", accept:["to look","to watch"], ru_def:"направлять взгляд на что-то"},
+    {ru:"осмотр", pos:"noun", affix:"о-", en:"inspection / checkup", accept:["inspection","checkup"], ru_def:"внимательный просмотр с целью проверки"},
+    {ru:"просмотр", pos:"noun", affix:"про-", en:"viewing / browsing", accept:["viewing","browsing"], ru_def:"процесс просмотра чего-либо"},
+    {ru:"смотритель", pos:"noun", affix:"-итель", en:"keeper / overseer", accept:["keeper","overseer","warden"], ru_def:"человек, который следит за порядком где-либо"},
+    {ru:"рассмотреть", pos:"verb", affix:"рас-", en:"to examine / consider", accept:["to examine","to consider"], ru_def:"внимательно изучить что-то"}
+  ]},
+  { root:"слуш-", theme:"listen / hear", words:[
+    {ru:"слушать", pos:"verb", affix:"(base)", en:"to listen", accept:["to listen"], ru_def:"воспринимать звук ушами, направленно"},
+    {ru:"слушатель", pos:"noun", affix:"-атель", en:"listener", accept:["listener"], ru_def:"тот, кто слушает"},
+    {ru:"послушный", pos:"adj", affix:"по-…-н-", en:"obedient", accept:["obedient"], ru_def:"тот, кто слушается, выполняет просьбы"},
+    {ru:"прослушать", pos:"verb", affix:"про-", en:"to listen through / to miss (by not listening)", accept:["to listen through","to miss"], ru_def:"прослушать что-то от начала до конца, или пропустить, не услышав"}
+  ]},
+  { root:"прав-", theme:"right / rule / truth", words:[
+    {ru:"право", pos:"noun", affix:"(base)", en:"right / law", accept:["right","law"], ru_def:"то, что разрешено, или закон"},
+    {ru:"правда", pos:"noun", affix:"-да", en:"truth", accept:["truth"], ru_def:"то, что соответствует действительности"},
+    {ru:"правильный", pos:"adj", affix:"-ильн-", en:"correct", accept:["correct","right"], ru_def:"верный, без ошибок"},
+    {ru:"управлять", pos:"verb", affix:"у-…-ять", en:"to manage / to govern", accept:["to manage","to govern"], ru_def:"руководить, направлять чем-то"},
+    {ru:"справедливый", pos:"adj", affix:"с-…-едлив-", en:"fair / just", accept:["fair","just"], ru_def:"поступающий по правде, беспристрастный"},
+    {ru:"исправить", pos:"verb", affix:"ис-", en:"to fix / correct", accept:["to fix","to correct"], ru_def:"устранить ошибку, сделать правильным"},
+    {ru:"направление", pos:"noun", affix:"на-…-ление", en:"direction", accept:["direction"], ru_def:"путь или сторона движения"}
+  ]},
+  { root:"дел-", theme:"deed / do", words:[
+    {ru:"дело", pos:"noun", affix:"(base)", en:"matter / deed", accept:["matter","deed","business"], ru_def:"занятие, задача или поступок"},
+    {ru:"делать", pos:"verb", affix:"-ать", en:"to do / to make", accept:["to do","to make"], ru_def:"выполнять какое-то действие"},
+    {ru:"сделать", pos:"verb", affix:"с-", en:"to do (completed)", accept:["to do","to make"], ru_def:"закончить выполнение действия"},
+    {ru:"деловой", pos:"adj", affix:"-ов-", en:"business-like", accept:["business-like","businesslike"], ru_def:"относящийся к делу, работе"},
+    {ru:"отдел", pos:"noun", affix:"от-", en:"department", accept:["department"], ru_def:"часть организации, занимающаяся отдельной задачей"},
+    {ru:"разделить", pos:"verb", affix:"раз-", en:"to divide", accept:["to divide"], ru_def:"разбить на части"}
+  ]},
+  { root:"мест-", theme:"place", words:[
+    {ru:"место", pos:"noun", affix:"(base)", en:"place", accept:["place","spot"], ru_def:"определённая точка или пространство"},
+    {ru:"местный", pos:"adj", affix:"-н-", en:"local", accept:["local"], ru_def:"относящийся к данному месту"},
+    {ru:"вместе", pos:"adv", affix:"в-", en:"together", accept:["together"], ru_def:"совместно, в одном месте с кем-то"},
+    {ru:"поместить", pos:"verb", affix:"по-", en:"to place / to put", accept:["to place","to put"], ru_def:"разместить что-то где-то"},
+    {ru:"местность", pos:"noun", affix:"-ность", en:"locality / terrain", accept:["locality","terrain"], ru_def:"определённая территория"},
+    {ru:"заместитель", pos:"noun", affix:"за-…-итель", en:"deputy / substitute", accept:["deputy","substitute"], ru_def:"тот, кто выполняет обязанности вместо кого-то"}
+  ]},
+  { root:"врем-", theme:"time", words:[
+    {ru:"время", pos:"noun", affix:"(base)", en:"time", accept:["time"], ru_def:"продолжительность, в которой происходят события"},
+    {ru:"временный", pos:"adj", affix:"-енн-", en:"temporary", accept:["temporary"], ru_def:"существующий недолго, не постоянный"},
+    {ru:"современный", pos:"adj", affix:"со-…-енн-", en:"modern / contemporary", accept:["modern","contemporary"], ru_def:"относящийся к настоящему времени"},
+    {ru:"своевременный", pos:"adj", affix:"свое- + -времен-н-", en:"timely", accept:["timely"], ru_def:"происходящий в нужное время"}
+  ]},
+  { root:"город-", theme:"city", words:[
+    {ru:"город", pos:"noun", affix:"(base)", en:"city", accept:["city","town"], ru_def:"крупный населённый пункт"},
+    {ru:"городской", pos:"adj", affix:"-ск-", en:"urban", accept:["urban"], ru_def:"относящийся к городу"},
+    {ru:"пригород", pos:"noun", affix:"при-", en:"suburb", accept:["suburb"], ru_def:"территория рядом с городом"},
+    {ru:"огород", pos:"noun", affix:"о-", en:"vegetable garden", accept:["vegetable garden","garden"], ru_def:"огороженный участок земли для выращивания овощей"},
+    {ru:"загородный", pos:"adj", affix:"за-", en:"out-of-town / country", accept:["out-of-town","country"], ru_def:"находящийся за пределами города"}
+  ]},
+  { root:"земл-", theme:"earth / land", words:[
+    {ru:"земля", pos:"noun", affix:"(base)", en:"earth / land", accept:["earth","land","ground"], ru_def:"почва, поверхность планеты или планета Земля"},
+    {ru:"земной", pos:"adj", affix:"-н-", en:"earthly", accept:["earthly"], ru_def:"относящийся к Земле"},
+    {ru:"землянин", pos:"noun", affix:"-янин", en:"earthling", accept:["earthling"], ru_def:"житель планеты Земля"},
+    {ru:"землетрясение", pos:"noun", affix:"земл- + -е- + -трясение", en:"earthquake", accept:["earthquake"], ru_def:"сильное сотрясение земной поверхности"},
+    {ru:"приземлиться", pos:"verb", affix:"при-…-иться", en:"to land (aircraft)", accept:["to land"], ru_def:"опуститься на землю после полёта"}
+  ]},
+  { root:"бол-", theme:"sick / pain", words:[
+    {ru:"болеть", pos:"verb", affix:"(base)", en:"to be sick / to hurt", accept:["to be sick","to hurt","to be ill"], ru_def:"испытывать боль или быть больным"},
+    {ru:"боль", pos:"noun", affix:"(bare root)", en:"pain", accept:["pain"], ru_def:"неприятное физическое ощущение"},
+    {ru:"больной", pos:"adj", affix:"-н-", en:"sick", accept:["sick","ill"], ru_def:"тот, кто болеет"},
+    {ru:"больница", pos:"noun", affix:"-ниц-", en:"hospital", accept:["hospital"], ru_def:"место, где лечат больных"},
+    {ru:"болезнь", pos:"noun", affix:"-езнь", en:"illness / disease", accept:["illness","disease"], ru_def:"нарушение здоровья"},
+    {ru:"заболеть", pos:"verb", affix:"за-", en:"to fall ill", accept:["to fall ill"], ru_def:"начать болеть"}
+  ]},
+  { root:"нов-", theme:"new", words:[
+    {ru:"новый", pos:"adj", affix:"(base)", en:"new", accept:["new"], ru_def:"недавно появившийся, не старый"},
+    {ru:"новость", pos:"noun", affix:"-ость", en:"news", accept:["news"], ru_def:"свежая информация о событии"},
+    {ru:"обновить", pos:"verb", affix:"об-", en:"to update / to renew", accept:["to update","to renew"], ru_def:"сделать что-то снова новым"},
+    {ru:"новинка", pos:"noun", affix:"-инк-", en:"novelty", accept:["novelty"], ru_def:"что-то новое, недавно появившееся"},
+    {ru:"новичок", pos:"noun", affix:"-ичок", en:"newcomer / novice", accept:["newcomer","novice"], ru_def:"тот, кто только начал что-то делать"},
+    {ru:"обновление", pos:"noun", affix:"об-…-ение", en:"update", accept:["update"], ru_def:"процесс обновления чего-то"}
+  ]}
+];
+
+const rootSelect = document.getElementById('rootSelect');
+const difficultySeg = document.getElementById('difficultySeg');
+const startBtn = document.getElementById('startBtn');
+const randomRootBtn = document.getElementById('randomRootBtn');
+const quizPanel = document.getElementById('quizPanel');
+const summaryPanel = document.getElementById('summaryPanel');
+const emptyState = document.getElementById('emptyState');
+const progressEl = document.getElementById('progress');
+const scoreEl = document.getElementById('score');
+const promptWord = document.getElementById('promptWord');
+const promptMeta = document.getElementById('promptMeta');
+const answerArea = document.getElementById('answerArea');
+const feedbackEl = document.getElementById('feedback');
+const skipBtn = document.getElementById('skipBtn');
+const nextBtn = document.getElementById('nextBtn');
+const summaryTitle = document.getElementById('summaryTitle');
+const summaryTable = document.getElementById('summaryTable');
+const newRootBtn = document.getElementById('newRootBtn');
+const retryBtn = document.getElementById('retryBtn');
+
+let difficulty = 'easy';
+let currentFamily = null;
+let queue = [];
+let qIndex = 0;
+let correctCount = 0;
+let answered = false;
+
+DATA.forEach((fam, i) => {
+  const opt = document.createElement('option');
+  opt.value = i;
+  opt.textContent = `${fam.root}  —  ${fam.theme}`;
+  rootSelect.appendChild(opt);
+});
+
+difficultySeg.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-mode]');
+  if (!btn) return;
+  difficulty = btn.dataset.mode;
+  [...difficultySeg.children].forEach(b => b.classList.toggle('active', b === btn));
+  if (currentFamily && quizPanel.style.display === 'block') {
+    renderQuestion();
+  }
+});
+
+randomRootBtn.addEventListener('click', () => {
+  rootSelect.value = Math.floor(Math.random() * DATA.length);
+});
+
+startBtn.addEventListener('click', () => startRound(parseInt(rootSelect.value, 10) || 0));
+newRootBtn.addEventListener('click', () => {
+  randomRootBtn.click();
+  startRound(parseInt(rootSelect.value, 10));
+});
+retryBtn.addEventListener('click', () => startRound(DATA.indexOf(currentFamily)));
+skipBtn.addEventListener('click', () => { if (!answered) revealAnswer(false, true); else nextQuestion(); });
+nextBtn.addEventListener('click', nextQuestion);
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function highlightRoot(word, root){
+  const bare = root.replace(/-/g, '');
+  const idx = word.toLowerCase().indexOf(bare.toLowerCase());
+  if (idx === -1) return word;
+  return word.slice(0, idx) + '<span class="root">' + word.slice(idx, idx + bare.length) + '</span>' + word.slice(idx + bare.length);
+}
+
+// Distractors: mostly other words from the same root family (tests whether you know
+// which specific derivative means what), with a 25% chance per slot of pulling a word
+// with the same grammatical function (POS) from a different family instead.
+function pickDistractors(item, key){
+  const correctText = item[key];
+  const familyPool = shuffle(currentFamily.words.filter(w => w !== item));
+  const posPool = shuffle(DATA.flatMap(fam => fam.words).filter(w => w !== item && w.pos === item.pos));
+  const allPool = shuffle(DATA.flatMap(fam => fam.words).filter(w => w !== item));
+
+  const chosen = [];
+  const usedTexts = new Set([correctText]);
+
+  function takeFrom(pool){
+    while (pool.length){
+      const w = pool.shift();
+      if (!usedTexts.has(w[key])){
+        usedTexts.add(w[key]);
+        chosen.push(w[key]);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  while (chosen.length < 3){
+    const preferFunctionPool = Math.random() < 0.25;
+    const added = preferFunctionPool
+      ? (takeFrom(posPool) || takeFrom(familyPool))
+      : (takeFrom(familyPool) || takeFrom(posPool));
+    if (!added && !takeFrom(allPool)) break;
+  }
+  return chosen;
+}
+
+function startRound(familyIndex){
+  currentFamily = DATA[familyIndex];
+  rootSelect.value = familyIndex;
+  queue = shuffle(currentFamily.words);
+  qIndex = 0;
+  correctCount = 0;
+  emptyState.style.display = 'none';
+  summaryPanel.style.display = 'none';
+  quizPanel.style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  nextBtn.style.display = 'none';
+  feedbackEl.className = 'feedback';
+  feedbackEl.textContent = '';
+
+  const item = queue[qIndex];
+  progressEl.textContent = `Word ${qIndex + 1} / ${queue.length}  ·  root ${currentFamily.root}`;
+  scoreEl.textContent = `Score: ${correctCount} / ${qIndex}`;
+
+  answerArea.innerHTML = '';
+
+  if (difficulty === 'hard'){
+    promptWord.textContent = item.en;
+    promptMeta.innerHTML = `<span class="chip">root ${currentFamily.root}</span><span class="chip">${item.pos}</span><span class="chip">${item.affix}</span>`;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'hard-input';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Type the Russian word…';
+    input.id = 'hardInput';
+    const submit = document.createElement('button');
+    submit.className = 'primary';
+    submit.textContent = 'Check';
+    submit.onclick = checkHardAnswer;
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') checkHardAnswer(); });
+    wrap.appendChild(input);
+    wrap.appendChild(submit);
+    answerArea.appendChild(wrap);
+    setTimeout(() => input.focus(), 0);
+  } else {
+    promptWord.innerHTML = highlightRoot(item.ru, currentFamily.root);
+    promptMeta.innerHTML = `<span class="chip">${item.pos}</span><span class="chip">${item.affix}</span>`;
+
+    const key = difficulty === 'easy' ? 'en' : 'ru_def';
+    const correctText = item[key];
+    const distractors = pickDistractors(item, key);
+    const options = shuffle([correctText, ...distractors]);
+    const container = document.createElement('div');
+    container.className = 'choices';
+    options.forEach(optText => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = optText;
+      btn.onclick = () => checkChoice(btn, optText, correctText);
+      container.appendChild(btn);
+    });
+    answerArea.appendChild(container);
+  }
+}
+
+function checkChoice(btn, chosen, correctText){
+  if (answered) return;
+  answered = true;
+  const isCorrect = chosen === correctText;
+  [...answerArea.querySelectorAll('.choice-btn')].forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correctText) b.classList.add('correct');
+    else if (b === btn) b.classList.add('incorrect');
+  });
+  revealAnswer(isCorrect, false, correctText);
+}
+
+function checkHardAnswer(){
+  if (answered) return;
+  const input = document.getElementById('hardInput');
+  const val = normalizeRu(input.value);
+  const item = queue[qIndex];
+  const isCorrect = val.length > 0 && val === normalizeRu(item.ru);
+  answered = true;
+  input.disabled = true;
+  revealAnswer(isCorrect, false, item.ru);
+}
+
+function normalizeRu(s){
+  return s.trim().toLowerCase().replace(/ё/g, 'е').replace(/[.!?]+$/, '');
+}
+
+function revealAnswer(isCorrect, skipped, correctText){
+  answered = true;
+  if (isCorrect) correctCount++;
+  const item = queue[qIndex];
+  feedbackEl.className = 'feedback show ' + (isCorrect ? 'good' : 'bad');
+  if (skipped){
+    feedbackEl.textContent = `Skipped. Correct answer: ${correctText !== undefined ? correctText : formatAnswer(item)}`;
+  } else {
+    feedbackEl.textContent = isCorrect ? '✅ Correct!' : `❌ Not quite. Correct answer: ${correctText !== undefined ? correctText : formatAnswer(item)}`;
+  }
+  scoreEl.textContent = `Score: ${correctCount} / ${qIndex + 1}`;
+  nextBtn.style.display = 'inline-block';
+  skipBtn.style.display = 'none';
+}
+
+function formatAnswer(item){
+  if (difficulty === 'hard') return item.ru;
+  return difficulty === 'easy' ? item.en : item.ru_def;
+}
+
+function nextQuestion(){
+  qIndex++;
+  skipBtn.style.display = 'inline-block';
+  if (qIndex >= queue.length){
+    endRound();
+  } else {
+    renderQuestion();
+  }
+}
+
+function endRound(){
+  quizPanel.style.display = 'none';
+  summaryPanel.style.display = 'block';
+  summaryTitle.textContent = `${currentFamily.root} — ${correctCount} / ${queue.length} correct`;
+  summaryTable.innerHTML = '';
+  currentFamily.words.forEach(w => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${highlightRoot(w.ru, currentFamily.root)}</td><td>${w.pos}</td><td>${w.affix}</td><td>${w.en}</td><td>${w.ru_def}</td>`;
+    summaryTable.appendChild(tr);
+  });
+}
+
+// --- Notes ---
+const notesArea = document.getElementById('notesArea');
+const notesStatus = document.getElementById('notesStatus');
+const insertWordBtn = document.getElementById('insertWordBtn');
+const saveNotesBtn = document.getElementById('saveNotesBtn');
+const loadNotesBtn = document.getElementById('loadNotesBtn');
+const notesFileInput = document.getElementById('notesFileInput');
+const canUseFS = 'showSaveFilePicker' in window;
+let notesFileHandle = null;
+
+insertWordBtn.addEventListener('click', () => {
+  const item = queue[qIndex];
+  const stamp = new Date().toLocaleString();
+  let line;
+  if (currentFamily && item){
+    line = `- [${stamp}] **${currentFamily.root}** ${item.ru} — ${item.en}: `;
+  } else {
+    line = `- [${stamp}] `;
+  }
+  const sep = notesArea.value && !notesArea.value.endsWith('\n') ? '\n' : '';
+  notesArea.value += sep + line;
+  notesArea.focus();
+  notesArea.selectionStart = notesArea.selectionEnd = notesArea.value.length;
+});
+
+saveNotesBtn.addEventListener('click', async () => {
+  const text = notesArea.value;
+  if (canUseFS){
+    try {
+      if (!notesFileHandle){
+        notesFileHandle = await window.showSaveFilePicker({
+          suggestedName: 'russian-root-trainer-notes.md',
+          types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md'] } }]
+        });
+      }
+      const writable = await notesFileHandle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      notesStatus.textContent = `Saved to ${notesFileHandle.name} · ${new Date().toLocaleTimeString()}`;
+    } catch (err){
+      if (err.name !== 'AbortError') notesStatus.textContent = 'Save failed — see console';
+      if (err.name !== 'AbortError') console.error(err);
+    }
+  } else {
+    const blob = new Blob([text], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'russian-root-trainer-notes.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    notesStatus.textContent = 'Downloaded (move it into the project folder to keep it in one place)';
+  }
+});
+
+loadNotesBtn.addEventListener('click', async () => {
+  if (canUseFS){
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'Markdown / text', accept: { 'text/markdown': ['.md'], 'text/plain': ['.txt'] } }]
+      });
+      notesFileHandle = handle;
+      const file = await handle.getFile();
+      notesArea.value = await file.text();
+      notesStatus.textContent = `Loaded ${handle.name}`;
+    } catch (err){
+      if (err.name !== 'AbortError') console.error(err);
+    }
+  } else {
+    notesFileInput.click();
+  }
+});
+
+notesFileInput.addEventListener('change', () => {
+  const file = notesFileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { notesArea.value = reader.result; notesStatus.textContent = `Loaded ${file.name}`; };
+  reader.readAsText(file);
+});
+</script>
+</body>
+</html>
