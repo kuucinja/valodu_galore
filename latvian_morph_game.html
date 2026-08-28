@@ -114,14 +114,23 @@
     cursor:pointer;font-size:0.85rem;padding:0;font-family:inherit;
   }
 
-  .reveal-heading-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:28px;}
-  .reveal-heading-row .reveal-heading{margin-bottom:0;}
   button.ghost.sm{padding:5px 12px;font-size:0.8rem;}
+  button.ghost.sm.icon-only{padding:5px 9px;font-size:0.95rem;line-height:1;}
   button.ghost.sm.flagged{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);}
-  .tts-status{color:var(--muted);font-size:0.8rem;min-height:1.1em;margin-bottom:10px;}
+  .tts-status{color:var(--muted);font-size:0.8rem;min-height:1.1em;margin:6px 0 10px;text-align:center;}
   .tts-status.bad{color:var(--bad);}
 
-  .speed-picker{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-left:auto;}
+  .reveal-panel{position:relative;padding-top:38px;padding-bottom:38px;}
+  .reveal-top-controls{
+    position:absolute;top:0;right:0;
+    display:flex;align-items:center;gap:8px;
+  }
+  .flag-btn{
+    position:absolute;bottom:0;right:0;
+    font-size:0.68rem;padding:4px 9px;
+  }
+
+  .speed-picker{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
   .speed-btn{
     font-family:inherit;font-size:0.78rem;font-weight:600;background:var(--card);
     color:var(--muted);border:none;padding:5px 10px;cursor:pointer;
@@ -218,9 +227,8 @@
   #answer-zone .tile.dragging{opacity:0.35;cursor:grabbing;border-style:dashed;}
   body.dragging-active{user-select:none;-webkit-user-select:none;}
 
-  .reveal-panel{width:100%;}
   .reveal-heading{
-    font-size:0.95rem;font-weight:700;margin-bottom:14px;
+    font-size:1.1rem;font-weight:700;margin-bottom:22px;text-align:center;
   }
   .reveal-heading.good{color:var(--good);}
   .reveal-heading.neutral{color:var(--muted);}
@@ -230,7 +238,7 @@
   .word{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
   .lv-word{display:flex;white-space:nowrap;}
   .morpheme{
-    font-size:1.08rem;font-weight:700;
+    font-size:1.22rem;font-weight:700;
     border-bottom:2.5px solid currentColor;padding-bottom:2px;
   }
   .morpheme.unlinked{font-weight:400;color:var(--muted);border-bottom:2px dotted var(--muted);}
@@ -269,7 +277,7 @@
 <body>
 <div class="wrap">
   <h1>Latvian Morpheme Builder</h1>
-  <p class="sub">Build your Latvian word using the tiles! Caution: some tiles are decoys.</p>
+  <p class="sub">Build your Latvian word piece-by-piece! Caution: some pieces are decoys!</p>
 
   <div class="statbar">
     <div class="stats">
@@ -290,19 +298,17 @@
     <div id="answer-zone" class="answer-zone">
       <div id="answer-tiles"><span class="placeholder">Click pieces below to build the sentence…</span></div>
       <div id="reveal-panel" class="reveal-panel" style="display:none;">
-        <div class="reveal-heading-row">
-          <div class="reveal-heading" id="reveal-heading"></div>
-          <!--
-          <button class="ghost sm" id="btn-play-audio">🔊 Play</button>
-          <button class="ghost sm" id="btn-flag-audio">🚫 Flag audio</button>
+        <div class="reveal-top-controls">
+          <button class="ghost sm icon-only" id="btn-play-audio" title="Play audio">🔊</button>
           <div class="speed-picker" id="speed-picker">
             <button class="speed-btn" data-speed="1">1×</button>
             <button class="speed-btn" data-speed="0.75">0.75×</button>
             <button class="speed-btn" data-speed="0.5">0.5×</button>
           </div>
-          <div class="tts-status" id="tts-status"></div>
-          -->
         </div>
+        <button class="ghost sm flag-btn" id="btn-flag-audio">🚫 Flag audio</button>
+        <div class="reveal-heading" id="reveal-heading"></div>
+        <div class="tts-status" id="tts-status"></div>
         <div class="interlinear" id="reveal-interlinear"></div>
         <div class="gloss-detail" id="gloss-detail" style="display:none;"></div>
       </div>
@@ -758,7 +764,7 @@ function doCheck(){
     current.solved = true;
     stats.solved.add(current.sentenceIndex);
     stats.streak++;
-    // speakSentence(current.sentenceIndex);
+    speakSentence(current.sentenceIndex);
   } else {
     stats.streak = 0;
     document.getElementById('answer-zone').classList.remove('shake');
@@ -774,7 +780,7 @@ function doReveal(){
   current.revealed = true;
   stats.streak = 0;
   saveStats();
-  // speakSentence(current.sentenceIndex);
+  speakSentence(current.sentenceIndex);
   render();
 }
 
@@ -1043,7 +1049,7 @@ function render(){
     }
     hideGlossDetail();
     renderInterlinear(document.getElementById('reveal-interlinear'), current.sentence);
-    // refreshFlagButton();
+    refreshFlagButton();
   } else {
     answerTiles.style.display = '';
     poolSection.style.display = 'block';
@@ -1065,7 +1071,6 @@ document.getElementById('btn-reveal').addEventListener('click', doReveal);
 document.getElementById('btn-try-again').addEventListener('click', doTryAgain);
 document.getElementById('btn-next').addEventListener('click', doNext);
 
-/*
 document.getElementById('btn-play-audio').addEventListener('click', () => {
   speakSentence(current.sentenceIndex);
 });
@@ -1087,9 +1092,7 @@ document.getElementById('btn-flag-audio').addEventListener('click', () => {
   saveFlags();
   refreshFlagButton();
   setTTSStatus('');
-  renderFlaggedList();
 });
-*/
 
 const speedButtons = [...document.querySelectorAll('.speed-btn')];
 function refreshSpeedButtons(){
